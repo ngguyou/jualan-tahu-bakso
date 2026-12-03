@@ -1280,7 +1280,7 @@ export default function Home() {
                 </div>
 
                 {errCo && (
-                  <p style={{ color: '#c62828', fontSize: 13, margin: '10px 2px 0' }}>{errCo}</p>
+                  <p style={{ color: '#7a0e16', fontSize: 13, margin: '10px 2px 0' }}>{errCo}</p>
                 )}
 
                 <button
