@@ -322,8 +322,6 @@ export default function Home() {
   // Modal lain
   const [modal, setModal] = useState(null); // promo | bantuan | topup
 
-  // Menu Informasi (tombol titik tiga di header)
-  const [infoBuka, setInfoBuka] = useState(false);
   const [promoAktif, setPromoAktif] = useState(0);
   const [topupNominal, setTopupNominal] = useState(50000);
   const [topupCustom, setTopupCustom] = useState('');
@@ -405,16 +403,6 @@ export default function Home() {
     window.addEventListener('beforeinstallprompt', handler);
     return () => window.removeEventListener('beforeinstallprompt', handler);
   }, []);
-
-  /* ----- Tutup menu Informasi dengan tombol Escape ----- */
-  useEffect(() => {
-    if (!infoBuka) return;
-    const tutup = (e) => {
-      if (e.key === 'Escape') setInfoBuka(false);
-    };
-    window.addEventListener('keydown', tutup);
-    return () => window.removeEventListener('keydown', tutup);
-  }, [infoBuka]);
 
   /* ----- Muat riwayat saat tab Riwayat dibuka ----- */
   useEffect(() => {
@@ -632,41 +620,6 @@ export default function Home() {
                 >
                   <IconBell size={20} color="#fff" />
                 </button>
-                <button
-                  className="header-dots"
-                  aria-label="Informasi"
-                  aria-expanded={infoBuka}
-                  onClick={() => setInfoBuka((v) => !v)}
-                >
-                  ⋮
-                </button>
-                {infoBuka && (
-                  <>
-                    <div className="info-overlay" onClick={() => setInfoBuka(false)} />
-                    <div className="info-menu" role="dialog" aria-label="Informasi">
-                      <h3>
-                        Informasi
-                        <button
-                          className="info-close"
-                          aria-label="Tutup informasi"
-                          onClick={() => setInfoBuka(false)}
-                        >
-                          ✕
-                        </button>
-                      </h3>
-                      <div className="info-app">{namaToko}</div>
-                      <p>
-                        Aplikasi jualan tahu bakso (Campur Sari) — pesan tahu bakso,
-                        top up saldo, dan lacak riwayat pesanan. Tanpa login.
-                      </p>
-                      <div className="info-meta">
-                        Versi 1.0
-                        <br />
-                        Dibuat oleh Nggu You (Bagus Alfiansyah)
-                      </div>
-                    </div>
-                  </>
-                )}
               </div>
             </div>
             <p className="header-greet">{sapaan()}, Bos!</p>
@@ -969,6 +922,10 @@ export default function Home() {
 
           <div className="account-card">
             <h3>Tentang Aplikasi</h3>
+            <p className="hint">
+              Aplikasi jualan tahu bakso (Campur Sari) — pesan tahu bakso, top up
+              saldo, dan lacak riwayat pesanan. Tanpa login.
+            </p>
             <div className="info-list">
               <div>
                 <span>Nama aplikasi: </span>
@@ -982,6 +939,9 @@ export default function Home() {
               </div>
               <div>
                 <span>Harga: </span>dapat berubah sewaktu-waktu
+              </div>
+              <div>
+                <span>Dibuat oleh: </span>Nggu You (Bagus Alfiansyah)
               </div>
             </div>
             <button className="btn-danger" onClick={resetData}>
