@@ -1883,3 +1883,102 @@ input[type='range'].liter-slider {
   background: #fdecea;
   color: #c62828;
 }
+
+/* ===== Kartu Stempel loyalitas ===== */
+.stempel-card {
+  margin: 14px 18px 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+  animation: fadeUp 0.5s ease both;
+}
+
+.stempel-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stempel-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stempel-head b {
+  display: block;
+  font-size: 15px;
+}
+
+.stempel-head small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.stempel-count {
+  margin-left: auto;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--green-dark);
+}
+
+.stempel-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.stempel-box {
+  aspect-ratio: 1;
+  border: 1.5px dashed #b9c4b9;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--muted);
+  background: #fafafa;
+}
+
+.stempel-box.isi {
+  border-style: solid;
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green-dark);
+}
+
+.voucher-banner {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-top: 12px;
+  background: #fff8e1;
+  border: 1.5px dashed #f0a500;
+  border-radius: 14px;
+  padding: 12px;
+  color: #7a5c00;
+}
+
+.voucher-banner b {
+  display: block;
+  font-size: 13.5px;
+}
+
+.voucher-banner small {
+  font-size: 12.5px;
+}
+
+.stempel-note {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
