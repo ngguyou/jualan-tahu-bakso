@@ -1884,76 +1884,238 @@ input[type='range'].liter-slider {
   color: #c62828;
 }
 
-/* ===== Kartu Stempel loyalitas ===== */
-.stempel-card {
+/* ===== Panel Voucher loyalitas ===== */
+.voucher-panel {
   margin: 14px 18px 0;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 18px;
-  padding: 16px;
+  overflow: hidden;
   animation: fadeUp 0.5s ease both;
 }
 
-.stempel-head {
+/* Banner hijau gradien */
+.voucher-hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(120deg, #00c853 0%, #00aa13 45%, #00860f 75%, #01690c 100%);
+  padding: 16px 16px 18px;
+  color: #fff;
+}
+
+.voucher-hero-eyebrow {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+.voucher-hero-title {
+  margin: 10px 0 0;
+  max-width: 62%;
+  font-size: 21px;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1.15;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.voucher-hero-free {
+  display: block;
+  font-size: 42px;
+  font-style: italic;
+  font-weight: 900;
+  color: #ffe45c;
+  line-height: 1.05;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.2), 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+.voucher-hero-sub {
+  margin: 8px 0 0;
+  max-width: 60%;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.voucher-hero-gift {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  transform: rotate(8deg);
+  opacity: 0.95;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25));
+}
+
+.voucher-hero-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe45c, #f0a500 70%);
+  color: #4a3400;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1;
+  transform: rotate(10deg);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.voucher-hero-badge small {
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.voucher-hero-spark {
+  position: absolute;
+  line-height: 0;
+}
+
+.voucher-hero-spark.s1 {
+  top: 54px;
+  right: 106px;
+}
+
+.voucher-hero-spark.s2 {
+  top: 16px;
+  right: 82px;
+}
+
+.voucher-hero-spark.s3 {
+  bottom: 14px;
+  right: 116px;
+}
+
+/* Isi panel */
+.voucher-body {
+  padding: 16px;
+  background: #f2f9ef;
+}
+
+.voucher-anda {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.stempel-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: var(--green-soft);
-  color: var(--green-dark);
+.voucher-anda-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
 }
 
-.stempel-head b {
+.voucher-anda b {
   display: block;
   font-size: 15px;
 }
 
-.stempel-head small {
-  color: var(--muted);
+.voucher-anda small {
+  display: block;
   font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.4;
 }
 
-.stempel-count {
+.voucher-pill {
   margin-left: auto;
+  flex-shrink: 0;
+  background: linear-gradient(120deg, #00aa13, #00860f);
+  color: #fff;
   font-size: 15px;
   font-weight: 800;
-  color: var(--green-dark);
+  border-radius: 999px;
+  padding: 7px 14px;
+  box-shadow: 0 3px 8px rgba(0, 134, 15, 0.35);
 }
 
+.voucher-progress {
+  height: 10px;
+  border-radius: 999px;
+  background: #dde8dc;
+  margin-top: 12px;
+  overflow: hidden;
+}
+
+.voucher-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #00c853, #00aa13);
+  transition: width 0.4s ease;
+}
+
+/* Grid 10 kotak stempel */
 .stempel-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 8px;
-  margin-top: 12px;
+  margin-top: 14px;
 }
 
 .stempel-box {
-  aspect-ratio: 1;
+  min-height: 88px;
   border: 1.5px dashed #b9c4b9;
   border-radius: 12px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
-  font-weight: 800;
-  color: var(--muted);
-  background: #fafafa;
+  gap: 6px;
+  padding: 10px 4px 8px;
+  background: #fff;
 }
 
 .stempel-box.isi {
   border-style: solid;
   border-color: var(--green);
   background: var(--green-soft);
-  color: var(--green-dark);
+}
+
+.sb-check {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.sb-gift {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+}
+
+.sb-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--muted);
+}
+
+.sb-label.dapat {
+  background: var(--green);
+  color: #fff;
+  border-radius: 999px;
+  padding: 3px 8px;
 }
 
 .voucher-banner {
@@ -1981,4 +2143,89 @@ input[type='range'].liter-slider {
   margin: 10px 0 0;
   font-size: 12.5px;
   color: var(--muted);
+}
+
+/* Cara Mendapatkan Voucher */
+.voucher-cara {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  background: #e3f4df;
+  border-radius: 16px;
+  padding: 12px;
+}
+
+.voucher-cara-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.voucher-cara b {
+  display: block;
+  font-size: 14px;
+}
+
+.voucher-cara small {
+  display: block;
+  font-size: 12.5px;
+  color: #3d5a3a;
+  line-height: 1.45;
+  margin-top: 2px;
+}
+
+.voucher-cara-btn {
+  margin-left: auto;
+  flex-shrink: 0;
+  background: #fff;
+  border: 1px solid #cfe3cb;
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--green-dark);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.voucher-cara-btn:active {
+  transform: scale(0.95);
+}
+
+/* Daftar aturan di modal detail voucher */
+.voucher-rules {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+
+.voucher-rules li {
+  position: relative;
+  padding: 8px 0 8px 30px;
+  font-size: 14px;
+  line-height: 1.5;
+  border-bottom: 1px solid var(--line);
+}
+
+.voucher-rules li:last-child {
+  border-bottom: none;
+}
+
+.voucher-rules li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-size: 12px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
