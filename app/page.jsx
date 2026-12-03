@@ -692,7 +692,7 @@ export default function Home() {
       {tab === 'beranda' && (
         <div className="tab-fade">
           {/* ===== Header merah ===== */}
-          <header className="header">
+          <header className="header header--bar">
             <div className="header-blobs" aria-hidden="true">
               <span className="blob blob-1" />
               <span className="blob blob-2" />
@@ -713,13 +713,22 @@ export default function Home() {
                 </button>
               </div>
             </div>
+          </header>
+
+          {/* ===== Poster promo ===== */}
+          <div className="poster-banner">
+            <img src="/poster-tahu-bakso-paang.jpg" alt="Promo Tahu Bakso Paang — Kemasan Vakum" />
+          </div>
+
+          {/* ===== Sapaan ===== */}
+          <div className="header-greet-block">
             <p className="header-greet">{sapaan()}, Bos!</p>
             <h1 className="header-name">Mau pesan tahu bakso apa hari ini?</h1>
             <div className="header-loc">
               <IconPin size={15} color="#fff" />
               {alamatToko}
             </div>
-          </header>
+          </div>
 
           {/* ===== Search ===== */}
           <div className="search-wrap">
@@ -879,11 +888,6 @@ export default function Home() {
               </button>
             </div>
           )}
-
-          {/* ===== Poster promo ===== */}
-          <div className="poster-banner">
-            <img src="/poster-tahu-bakso-paang.jpg" alt="Promo Tahu Bakso Paang — Kemasan Vakum" />
-          </div>
 
           {/* ===== Carousel promo ===== */}
           <div className="carousel">

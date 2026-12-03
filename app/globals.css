@@ -85,6 +85,19 @@ img {
   animation: fadeDown 0.5s ease backwards;
 }
 
+/* Header atas (logo saja) saat poster dipindah tepat di bawahnya */
+.header--bar {
+  padding-bottom: 20px;
+}
+
+/* Blok sapaan di bawah poster: gradien sama seperti header */
+.header-greet-block {
+  background: linear-gradient(180deg, #6d1a1a 0%, #b3121f 32%, #ee2737 62%, #ff7a00 100%);
+  color: #fff;
+  padding: 2px 18px 74px;
+  border-radius: 0 0 28px 28px;
+}
+
 /* Teks header tetap terbaca di atas gradien marun: bayangan halus */
 .header-brand,
 .header-greet,
