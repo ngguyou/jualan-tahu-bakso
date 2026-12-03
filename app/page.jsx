@@ -478,25 +478,6 @@ export default function Home() {
     setQty(Math.min(qtyMaks, Math.max(1, v || 1)));
   }
 
-  /* ----- Pesan via WhatsApp ----- */
-  function linkWA(order) {
-    const it = order.items[0] || {};
-    const baris = [
-      'Halo Tahu Bakso Paang! Saya mau pesan:',
-      '',
-      'Menu: ' + (it.nama || '-'),
-      'Kemasan: ' + (it.kemasan || '-'),
-      'Jumlah: ' + (it.qty || 0) + ' ' + (it.satuan || 'pcs'),
-      'Harga: ' + formatIDR(it.harga || 0) + '/' + (it.satuan || 'pcs'),
-      'Total: ' + formatIDR(order.total),
-      'Pembayaran: ' + labelBayar(order.pembayaran),
-      'Kode Pesanan: ' + order.nomor,
-      'Nama: ' + order.pelanggan,
-      'Alamat: ' + order.alamat,
-    ];
-    return 'https://wa.me/' + waPenjual + '?text=' + encodeURIComponent(baris.join('\n'));
-  }
-
   async function konfirmasiPesanan() {
     if (!menuAktif || memproses) return;
     const nama = coNama.trim();
@@ -570,8 +551,7 @@ export default function Home() {
       if (bayar === 'saldo') setSaldo((prev) => prev - totalHarga);
       setNomorOrderSaya((prev) => [nomor, ...prev.filter((n) => n !== nomor)]);
       setSukses({ ...order, tanggalISO: new Date().toISOString() });
-      window.open(linkWA(order), '_blank');
-      showToast('Pesanan berhasil dibuat!');
+      showToast('Pesanan berhasil dibuat! Cek statusnya di tab Riwayat.');
     } catch (e) {
       console.log('Gagal membuat pesanan:', e);
       setErrCo('Gagal membuat pesanan. Periksa koneksi lalu coba lagi.');
@@ -947,7 +927,7 @@ export default function Home() {
 
           <div className="account-card">
             <h3>WhatsApp Penjual</h3>
-            <p className="hint">Pesanan kamu akan diteruskan ke nomor ini via WhatsApp.</p>
+            <p className="hint">Hubungi penjual lewat WhatsApp bila ada pertanyaan tentang pesananmu.</p>
             <div className="info-row">
               <span className="info-row-icon">
                 <IconChat size={20} />
@@ -1096,12 +1076,6 @@ export default function Home() {
                   }}
                 >
                   Lihat Riwayat
-                </button>
-                <button
-                  className="btn-wa"
-                  onClick={() => window.open(linkWA(sukses), '_blank')}
-                >
-                  Kirim via WhatsApp
                 </button>
               </div>
             ) : (
