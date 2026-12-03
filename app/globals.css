@@ -2178,7 +2178,7 @@ input[type='range'].liter-slider {
 /* Cara Mendapatkan Voucher */
 .voucher-cara {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   margin-top: 10px;
   background: #fff3e0;
@@ -2191,6 +2191,7 @@ input[type='range'].liter-slider {
   display: flex;
   align-items: center;
   justify-content: center;
+  margin-top: 2px;
 }
 
 .voucher-cara b {
@@ -2204,6 +2205,31 @@ input[type='range'].liter-slider {
   color: #7a5c00;
   line-height: 1.45;
   margin-top: 2px;
+}
+
+/* Daftar 4 poin cara mendapatkan voucher di panel Beranda */
+.voucher-cara-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+
+.voucher-cara-list li {
+  position: relative;
+  padding: 1px 0 1px 16px;
+  font-size: 11.5px;
+  color: #7a5c00;
+  line-height: 1.5;
+}
+
+.voucher-cara-list li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  top: 1px;
+  color: #ff7a00;
+  font-size: 11px;
+  font-weight: 900;
 }
 
 .voucher-cara-btn {
@@ -2222,6 +2248,49 @@ input[type='range'].liter-slider {
 
 .voucher-cara-btn:active {
   transform: scale(0.95);
+}
+
+/* Pemilih jumlah voucher di checkout (1 voucher = diskon 10%) */
+.voucher-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 10px 0 4px;
+  padding: 10px 12px;
+  background: #fff3e0;
+  border: 1px solid #ffcc80;
+  border-radius: 14px;
+}
+
+.voucher-count > span {
+  font-size: 13px;
+  font-weight: 700;
+  color: #7a2e00;
+}
+
+.voucher-count .stepper {
+  margin: 0;
+  gap: 12px;
+}
+
+.voucher-count .stepper-btn {
+  width: 36px;
+  height: 36px;
+}
+
+.voucher-count .stepper-value {
+  min-width: 52px;
+}
+
+.voucher-count .stepper-value b {
+  font-size: 20px;
+}
+
+.voucher-count-note {
+  font-size: 11.5px;
+  color: #3d2e00;
+  margin: 2px 2px 8px;
 }
 
 /* Daftar aturan di modal detail voucher */

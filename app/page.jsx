@@ -80,7 +80,7 @@ const FAQ = [
   },
   {
     q: 'Bagaimana cara dapat voucher diskon 10%?',
-    a: 'Beli 5 pcs taso dalam satu pesanan (boleh campur varian Keju, Jamur, Mercon, Sosis) dan kamu dapat 1 Voucher Diskon 10% untuk pesanan berikutnya. Pesanan yang dibayar pakai voucher tidak dapat voucher baru. Tahu Bakso Frozen tidak dihitung pcs.',
+    a: 'Beli 5 pcs taso dalam satu pesanan (boleh campur varian Keju, Jamur, Mercon, Sosis) dan kamu dapat 1 Voucher Diskon 10%. Voucher hanya berlaku untuk pembelian 5 pcs selanjutnya, dapat ditukarkan kapan saja, dan bisa ditumpuk — kumpulkan 10 voucher untuk diskon 100%. Pesanan yang dibayar pakai voucher tidak dapat voucher baru. Tahu Bakso Frozen tidak dihitung pcs.',
   },
   {
     q: 'Di mana lokasi warungnya?',
@@ -126,10 +126,11 @@ function sapaan() {
   return 'Selamat malam';
 }
 
-function labelBayar(bayar) {
+function labelBayar(bayar, voucherDipakai) {
   if (bayar === 'tunai') return 'Tunai';
   if (bayar === 'voucher') return 'Voucher (Gratis)';
-  if (bayar === 'voucher10') return 'Voucher 10%';
+  if (bayar === 'voucher10')
+    return Number(voucherDipakai) > 1 ? `Voucher 10% × ${voucherDipakai}` : 'Voucher 10%';
   return 'QRIS';
 }
 
@@ -331,6 +332,7 @@ export default function Home() {
   const [qty, setQty] = useState(1);
   const [kemasanIdx, setKemasanIdx] = useState(0);
   const [bayar, setBayar] = useState('tunai');
+  const [jmlVoucher, setJmlVoucher] = useState(1); // jumlah Voucher 10% yang dipakai di pesanan ini (1-10)
   const [coNama, setCoNama] = useState('');
   const [coHp, setCoHp] = useState('');
   const [coAlamat, setCoAlamat] = useState('');
@@ -476,19 +478,31 @@ export default function Home() {
   const qtyMaks = Math.max(1, Math.min(MAKS_QTY, stokAktif));
   const kemasanAktif = menuAktif ? kemasanOptions(menuAktif)[kemasanIdx] || kemasanOptions(menuAktif)[0] : null;
   const totalHarga = Math.round(qty * hargaAktif);
-  // Bayar pakai voucher gratis: total jadi Rp0.
-  // Bayar pakai Voucher 10%: total didiskon 10%.
-  const totalBayar =
-    bayar === 'voucher' ? 0 : bayar === 'voucher10' ? Math.round(totalHarga * 0.9) : totalHarga;
-  const diskonBayar = bayar === 'voucher10' ? totalHarga - totalBayar : 0;
   // Jumlah pcs taso di pesanan ini (hanya varian Taso; Frozen tidak dihitung).
   const pcsTaso = menuAktif && menuAktif.kategori === 'Taso' ? qty : 0;
+  // Voucher 10% hanya berlaku untuk pembelian minimal 5 pcs taso.
+  const voucher10BisaDipakai = voucher10 > 0 && pcsTaso >= 5;
+  // Jumlah voucher yang dipakai: 1-10, tiap voucher = diskon 10%
+  // (10 voucher = diskon 100% = gratis).
+  const maksVoucher = Math.min(voucher10, 10);
+  const jmlPakai =
+    bayar === 'voucher10' ? Math.min(Math.max(1, jmlVoucher || 1), Math.max(1, maksVoucher)) : 0;
+  // Bayar pakai voucher gratis: total jadi Rp0.
+  // Bayar pakai Voucher 10%: total didiskon 10% per voucher yang dipakai.
+  const totalBayar =
+    bayar === 'voucher'
+      ? 0
+      : bayar === 'voucher10'
+        ? Math.round(totalHarga * (1 - jmlPakai * 0.1))
+        : totalHarga;
+  const diskonBayar = bayar === 'voucher10' ? totalHarga - totalBayar : 0;
 
   function bukaSheet(id) {
     setSheetMenu(id);
     setQty(1);
     setKemasanIdx(0);
     setBayar('tunai');
+    setJmlVoucher(1);
     setErrCo('');
     setSukses(null);
   }
@@ -501,7 +515,13 @@ export default function Home() {
 
   function aturQty(nilai) {
     const v = Math.round(Number(nilai));
-    setQty(Math.min(qtyMaks, Math.max(1, v || 1)));
+    const qtyBaru = Math.min(qtyMaks, Math.max(1, v || 1));
+    setQty(qtyBaru);
+    // Voucher 10% hanya berlaku untuk pembelian minimal 5 pcs taso:
+    // bila jumlah turun di bawah 5, kembali ke Tunai.
+    if (bayar === 'voucher10' && menuAktif && menuAktif.kategori === 'Taso' && qtyBaru < 5) {
+      setBayar('tunai');
+    }
   }
 
   async function konfirmasiPesanan() {
@@ -531,6 +551,10 @@ export default function Home() {
     }
     if (bayar === 'voucher10' && voucher10 < 1) {
       setErrCo('Kamu belum punya Voucher Diskon 10%. Beli 5 pcs taso untuk mendapatkannya.');
+      return;
+    }
+    if (bayar === 'voucher10' && pcsTaso < 5) {
+      setErrCo('Voucher hanya berlaku untuk pembelian 5 pcs.');
       return;
     }
     const db = getDb();
@@ -568,7 +592,8 @@ export default function Home() {
         hp,
         alamat,
         pembayaran: bayar,
-        diskon: bayar === 'voucher10' ? 10 : 0,
+        diskon: bayar === 'voucher10' ? jmlPakai * 10 : 0,
+        voucherDipakai: bayar === 'voucher10' ? jmlPakai : 0,
         subtotal: totalHarga,
         items: [item],
         total: totalBayar,
@@ -591,7 +616,7 @@ export default function Home() {
         setVoucher((v) => Math.max(0, v - 1));
         showToast('Pesanan berhasil dibuat! Cek statusnya di tab Riwayat.');
       } else if (bayar === 'voucher10') {
-        setVoucher10((v) => Math.max(0, v - 1));
+        setVoucher10((v) => Math.max(0, v - jmlPakai));
         showToast('Pesanan berhasil dibuat! Cek statusnya di tab Riwayat.');
       } else {
         const dapatVoucher10 = pcsTaso >= 5;
@@ -850,7 +875,7 @@ export default function Home() {
                   <IconTicket size={20} />
                   <div>
                     <b>Kamu punya {voucher10} Voucher Diskon 10%!</b>
-                    <small>Pilih pembayaran Voucher 10% di checkout, total dipotong 10%.</small>
+                    <small>Pilih pembayaran Voucher 10% di checkout — diskon 10% per voucher, bisa sampai 100%.</small>
                   </div>
                 </div>
               ) : (
@@ -865,10 +890,12 @@ export default function Home() {
                 </span>
                 <div>
                   <b>Cara Mendapatkan Voucher</b>
-                  <small>
-                    Beli 10 kali untuk 1 voucher Paket Taso isi 4 gratis. Beli 5 pcs taso (boleh
-                    campur varian) untuk 1 Voucher Diskon 10%.
-                  </small>
+                  <ul className="voucher-cara-list">
+                    <li>Pembelian minimal 5 pcs</li>
+                    <li>Dapat ditukarkan kapan saja</li>
+                    <li>Kumpulkan 10 voucher untuk mendapatkan diskon hingga 100%</li>
+                    <li>Voucher berlaku hanya untuk pembelian 5 pcs selanjutnya</li>
+                  </ul>
                 </div>
                 <button className="voucher-cara-btn" onClick={() => setModal('voucher')}>
                   Lihat Detail →
@@ -998,7 +1025,7 @@ export default function Home() {
                         <b>{it.nama || '-'}</b>
                         <small>
                           {it.qty || 0} {it.satuan || 'pcs'}
-                          {it.kemasan ? ' · ' + it.kemasan : ''} · {labelBayar(o.pembayaran)}
+                          {it.kemasan ? ' · ' + it.kemasan : ''} · {labelBayar(o.pembayaran, o.voucherDipakai)}
                         </small>
                       </div>
                       <div className="history-total">{formatIDR(o.total)}</div>
@@ -1165,11 +1192,11 @@ export default function Home() {
                   </div>
                   <div className="receipt-row">
                     <span>Pembayaran</span>
-                    <b>{labelBayar(sukses.pembayaran)}</b>
+                    <b>{labelBayar(sukses.pembayaran, sukses.voucherDipakai)}</b>
                   </div>
                   {sukses.diskon > 0 && (
                     <div className="receipt-row">
-                      <span>Diskon 10%</span>
+                      <span>Diskon {sukses.diskon}%</span>
                       <b>−{formatIDR((sukses.subtotal || 0) - (sukses.total || 0))}</b>
                     </div>
                   )}
@@ -1312,8 +1339,37 @@ export default function Home() {
                       <span>Subtotal</span>
                       <b>{formatIDR(totalHarga)}</b>
                     </div>
+                    <div className="voucher-count">
+                      <span>Jumlah voucher dipakai</span>
+                      <div className="stepper">
+                        <button
+                          className="stepper-btn"
+                          aria-label="Kurangi voucher"
+                          disabled={jmlPakai <= 1}
+                          onClick={() => setJmlVoucher(jmlPakai - 1)}
+                        >
+                          <IconMinus size={18} />
+                        </button>
+                        <div className="stepper-value">
+                          <b>{jmlPakai}</b>
+                          <span>voucher</span>
+                        </div>
+                        <button
+                          className="stepper-btn"
+                          aria-label="Tambah voucher"
+                          disabled={jmlPakai >= maksVoucher}
+                          onClick={() => setJmlVoucher(jmlPakai + 1)}
+                        >
+                          <IconPlus size={18} />
+                        </button>
+                      </div>
+                    </div>
+                    <p className="voucher-count-note">
+                      1 voucher = diskon 10% · 10 voucher = diskon 100% (gratis). Kamu punya{' '}
+                      {voucher10} voucher.
+                    </p>
                     <div className="total-box total-diskon">
-                      <span>Diskon 10%</span>
+                      <span>Diskon {jmlPakai * 10}%</span>
                       <b>−{formatIDR(diskonBayar)}</b>
                     </div>
                     <div className="total-box">
@@ -1343,8 +1399,8 @@ export default function Home() {
                   <span className="pay-radio" />
                 </div>
                 <div
-                  className={`pay-option${bayar === 'voucher10' ? ' active' : ''}${voucher10 < 1 ? ' disabled' : ''}`}
-                  onClick={() => voucher10 > 0 && setBayar('voucher10')}
+                  className={`pay-option${bayar === 'voucher10' ? ' active' : ''}${!voucher10BisaDipakai ? ' disabled' : ''}`}
+                  onClick={() => voucher10BisaDipakai && setBayar('voucher10')}
                 >
                   <div className="pay-icon">
                     <IconTicket size={20} />
@@ -1352,9 +1408,11 @@ export default function Home() {
                   <div>
                     <b>Voucher 10%</b>
                     <small>
-                      {voucher10 > 0
-                        ? `Diskon 10% (kamu punya ${voucher10})`
-                        : 'Kamu belum punya — beli 5 pcs taso untuk mendapatkannya'}
+                      {voucher10 < 1
+                        ? 'Kamu belum punya — beli 5 pcs taso untuk mendapatkannya'
+                        : pcsTaso < 5
+                          ? 'Voucher hanya berlaku untuk pembelian 5 pcs'
+                          : `Diskon 10% per voucher (kamu punya ${voucher10})`}
                     </small>
                   </div>
                   <span className="pay-radio" />
@@ -1459,14 +1517,10 @@ export default function Home() {
               </button>
             </div>
             <ul className="voucher-rules">
-              <li>1 pesanan = 1 stempel di Kartu Stempel.</li>
-              <li>10 stempel = 1 voucher Paket Taso isi 4.</li>
-              <li>Pakai voucher gratis di checkout — total jadi Rp0, gratis.</li>
-              <li>Beli 5 pcs taso dalam satu pesanan (boleh campur varian) = 1 Voucher Diskon 10%.</li>
-              <li>Pakai Voucher 10% di checkout — total dipotong 10%.</li>
-              <li>Voucher bisa menumpuk: beli 10x lagi, dapat voucher lagi.</li>
-              <li>Pesanan yang dibayar pakai voucher tidak menambah stempel dan tidak dapat voucher baru.</li>
-              <li>Tahu Bakso Frozen tidak dihitung pcs.</li>
+              <li>Pembelian minimal 5 pcs.</li>
+              <li>Dapat ditukarkan kapan saja.</li>
+              <li>Kumpulkan 10 voucher untuk mendapatkan diskon hingga 100%.</li>
+              <li>Voucher berlaku hanya untuk pembelian 5 pcs selanjutnya.</li>
             </ul>
             <p style={{ fontSize: 13, color: 'var(--muted)', marginTop: 14 }}>
               Stempel dan voucher tersimpan di HP ini dan berlaku di warung Tahu Bakso Paang (Campur
