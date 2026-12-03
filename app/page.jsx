@@ -732,6 +732,132 @@ export default function Home() {
             />
           </div>
 
+          {/* ===== Panel Voucher loyalitas ===== */}
+          <div className="voucher-panel">
+            <div className="voucher-hero">
+              <span className="voucher-hero-eyebrow">Kartu Stempel</span>
+              <h2 className="voucher-hero-title">
+                Kumpulkan 10 Stempel
+                <span className="voucher-hero-free">Gratis!</span>
+              </h2>
+              <p className="voucher-hero-sub">
+                Belanja tahu bakso makin hemat dengan voucher spesial dari Campur Sari
+              </p>
+              <span className="voucher-hero-gift" aria-hidden="true">
+                <IconGift size={72} color="#ffffff" />
+              </span>
+              <span className="voucher-hero-badge">
+                10x
+                <small>Kumpul</small>
+              </span>
+              <span className="voucher-hero-spark s1" aria-hidden="true">
+                <IconSparkle size={16} color="#ffe45c" />
+              </span>
+              <span className="voucher-hero-spark s2" aria-hidden="true">
+                <IconSparkle size={12} color="#ffffff" />
+              </span>
+              <span className="voucher-hero-spark s3" aria-hidden="true">
+                <IconSparkle size={14} color="#ffe45c" />
+              </span>
+            </div>
+
+            <div className="voucher-body">
+              <p className="voucher10-title">Voucher Diskon 10%</p>
+              <div className="voucher10-grid">
+                {Array.from({ length: 10 }).map((_, i) =>
+                  i < Math.min(voucher10, 10) ? (
+                    <span key={i} className="voucher10-box isi">
+                      <span className="v10-ticket">
+                        <IconTicket size={20} color="#fff" />
+                      </span>
+                      <span className="v10-claim">Claim 10%</span>
+                    </span>
+                  ) : (
+                    <span key={i} className="voucher10-box">
+                      <span className="v10-empty">10%</span>
+                    </span>
+                  ),
+                )}
+              </div>
+
+              {voucher10 > 0 ? (
+                <p className="voucher10-total">
+                  Total klaim: {Math.min(voucher10, 10) * 10}%
+                </p>
+              ) : (
+                <p className="stempel-note">
+                  Beli 5 pcs taso (boleh campur varian) = 1 Voucher Diskon 10%!
+                </p>
+              )}
+              <div className="voucher-anda">
+                <span className="voucher-anda-icon">
+                  <IconTicket size={24} color="#f0a500" />
+                </span>
+                <div>
+                  <b>Voucher Anda</b>
+                  <small>Kumpulkan 10 stempel untuk mendapatkan voucher gratis!</small>
+                </div>
+                <span className="voucher-pill">{stempel}/10</span>
+              </div>
+              <div className="voucher-progress">
+                <div className="voucher-progress-fill" style={{ width: `${stempel * 10}%` }} />
+              </div>
+
+              <div className="stempel-grid">
+                {Array.from({ length: 10 }).map((_, i) =>
+                  i < stempel ? (
+                    <span key={i} className="stempel-box isi">
+                      <span className="sb-check">✓</span>
+                      <span className="sb-label dapat">Diperoleh</span>
+                    </span>
+                  ) : (
+                    <span key={i} className="stempel-box">
+                      <span className="sb-gift">
+                        <IconGift size={22} color="#9E9E9E" />
+                      </span>
+                      <span className="sb-label">Kumpulkan voucher lagi</span>
+                    </span>
+                  ),
+                )}
+              </div>
+
+              {voucher > 0 ? (
+                <div className="voucher-banner">
+                  <IconGift size={20} />
+                  <div>
+                    <b>Kamu punya {voucher} Voucher Paket Taso isi 4 — Gratis!</b>
+                    <small>Pilih pembayaran Voucher Gratis di checkout, total jadi Rp0.</small>
+                  </div>
+                </div>
+              ) : (
+                <p className="stempel-note">
+                  {stempel === 0
+                    ? 'Pesan 10x untuk dapat voucher gratis!'
+                    : `Beli ${10 - stempel}x lagi untuk dapat voucher gratis!`}
+                </p>
+              )}
+
+
+              <div className="voucher-cara">
+                <span className="voucher-cara-icon">
+                  <IconGift size={24} color="#FF7A00" />
+                </span>
+                <div>
+                  <b>Cara Mendapatkan Voucher</b>
+                  <ul className="voucher-cara-list">
+                    <li>Pembelian minimal 5 pcs</li>
+                    <li>Dapat ditukarkan kapan saja</li>
+                    <li>Kumpulkan 10 voucher untuk mendapatkan diskon hingga 100%</li>
+                    <li>Voucher berlaku hanya untuk pembelian 5 pcs selanjutnya</li>
+                  </ul>
+                </div>
+                <button className="voucher-cara-btn" onClick={() => setModal('voucher')}>
+                  Lihat Detail →
+                </button>
+              </div>
+            </div>
+          </div>
+
           {/* ===== Banner install PWA ===== */}
           {installEvt && !installTutup && (
             <div className="install-banner">
@@ -789,132 +915,6 @@ export default function Home() {
                   onClick={() => setSlide(i)}
                 />
               ))}
-            </div>
-          </div>
-
-          {/* ===== Panel Voucher loyalitas ===== */}
-          <div className="voucher-panel">
-            <div className="voucher-hero">
-              <span className="voucher-hero-eyebrow">Kartu Stempel</span>
-              <h2 className="voucher-hero-title">
-                Kumpulkan 10 Stempel
-                <span className="voucher-hero-free">Gratis!</span>
-              </h2>
-              <p className="voucher-hero-sub">
-                Belanja tahu bakso makin hemat dengan voucher spesial dari Campur Sari
-              </p>
-              <span className="voucher-hero-gift" aria-hidden="true">
-                <IconGift size={72} color="#ffffff" />
-              </span>
-              <span className="voucher-hero-badge">
-                10x
-                <small>Kumpul</small>
-              </span>
-              <span className="voucher-hero-spark s1" aria-hidden="true">
-                <IconSparkle size={16} color="#ffe45c" />
-              </span>
-              <span className="voucher-hero-spark s2" aria-hidden="true">
-                <IconSparkle size={12} color="#ffffff" />
-              </span>
-              <span className="voucher-hero-spark s3" aria-hidden="true">
-                <IconSparkle size={14} color="#ffe45c" />
-              </span>
-            </div>
-
-            <div className="voucher-body">
-              <div className="voucher-anda">
-                <span className="voucher-anda-icon">
-                  <IconTicket size={24} color="#f0a500" />
-                </span>
-                <div>
-                  <b>Voucher Anda</b>
-                  <small>Kumpulkan 10 stempel untuk mendapatkan voucher gratis!</small>
-                </div>
-                <span className="voucher-pill">{stempel}/10</span>
-              </div>
-              <div className="voucher-progress">
-                <div className="voucher-progress-fill" style={{ width: `${stempel * 10}%` }} />
-              </div>
-
-              <div className="stempel-grid">
-                {Array.from({ length: 10 }).map((_, i) =>
-                  i < stempel ? (
-                    <span key={i} className="stempel-box isi">
-                      <span className="sb-check">✓</span>
-                      <span className="sb-label dapat">Diperoleh</span>
-                    </span>
-                  ) : (
-                    <span key={i} className="stempel-box">
-                      <span className="sb-gift">
-                        <IconGift size={22} color="#9E9E9E" />
-                      </span>
-                      <span className="sb-label">Kumpulkan voucher lagi</span>
-                    </span>
-                  ),
-                )}
-              </div>
-
-              {voucher > 0 ? (
-                <div className="voucher-banner">
-                  <IconGift size={20} />
-                  <div>
-                    <b>Kamu punya {voucher} Voucher Paket Taso isi 4 — Gratis!</b>
-                    <small>Pilih pembayaran Voucher Gratis di checkout, total jadi Rp0.</small>
-                  </div>
-                </div>
-              ) : (
-                <p className="stempel-note">
-                  {stempel === 0
-                    ? 'Pesan 10x untuk dapat voucher gratis!'
-                    : `Beli ${10 - stempel}x lagi untuk dapat voucher gratis!`}
-                </p>
-              )}
-
-              <p className="voucher10-title">Voucher Diskon 10%</p>
-              <div className="voucher10-grid">
-                {Array.from({ length: 10 }).map((_, i) =>
-                  i < Math.min(voucher10, 10) ? (
-                    <span key={i} className="voucher10-box isi">
-                      <span className="v10-ticket">
-                        <IconTicket size={20} color="#fff" />
-                      </span>
-                      <span className="v10-claim">Claim 10%</span>
-                    </span>
-                  ) : (
-                    <span key={i} className="voucher10-box">
-                      <span className="v10-empty">10%</span>
-                    </span>
-                  ),
-                )}
-              </div>
-
-              {voucher10 > 0 ? (
-                <p className="voucher10-total">
-                  Total klaim: {Math.min(voucher10, 10) * 10}%
-                </p>
-              ) : (
-                <p className="stempel-note">
-                  Beli 5 pcs taso (boleh campur varian) = 1 Voucher Diskon 10%!
-                </p>
-              )}
-
-              <div className="voucher-cara">
-                <span className="voucher-cara-icon">
-                  <IconGift size={24} color="#FF7A00" />
-                </span>
-                <div>
-                  <b>Cara Mendapatkan Voucher</b>
-                  <ul className="voucher-cara-list">
-                    <li>Pembelian minimal 5 pcs</li>
-                    <li>Dapat ditukarkan kapan saja</li>
-                    <li>Kumpulkan 10 voucher untuk mendapatkan diskon hingga 100%</li>
-                    <li>Voucher berlaku hanya untuk pembelian 5 pcs selanjutnya</li>
-                  </ul>
-                </div>
-                <button className="voucher-cara-btn" onClick={() => setModal('voucher')}>
-                  Lihat Detail →
-                </button>
-              </div>
             </div>
           </div>
 
