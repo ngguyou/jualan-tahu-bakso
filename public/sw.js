@@ -1,5 +1,5 @@
 /* Tahu Bakso Paang (jualan gaya Lek Supi) — Service Worker (network-first untuk halaman, cache-first untuk aset) */
-const CACHE_NAME = 'tahu-bakso-jualan-v1';
+const CACHE_NAME = 'tahu-bakso-jualan-v2';
 const APP_SHELL = [
   '/',
   '/manifest.webmanifest',

@@ -18,7 +18,7 @@ import {
 
 /* ================= Tahu Bakso Paang — Jualan gaya Lek Supi (tanpa login) =================
    Aplikasi jualan Tahu Bakso Paang (merek Campur Sari) untuk pelanggan.
-   Pola UI/UX meniru aplikasi Lek Supi: hijau Gojek #00AA13,
+   Pola UI/UX meniru aplikasi Lek Supi: merah #EE2737,
    carousel promo, beli cepat, order sheet, layar sukses, tab
    Riwayat, tab Akun, bottom nav, PWA.
    Data menu/pesanan/pengaturan di Firestore proyek gudang-obat1 — SAMA
@@ -610,19 +610,19 @@ export default function Home() {
   );
 
   const menuCepat = [
-    { label: 'Beli Taso Keju', ikon: <IconBowl size={24} />, cls: 'qi-green', aksi: () => bukaSheet('menu-01') },
-    { label: 'Beli Taso Jamur', ikon: <IconBowl size={24} />, cls: 'qi-green', aksi: () => bukaSheet('menu-02') },
+    { label: 'Beli Taso Keju', ikon: <IconBowl size={24} />, cls: 'qi-red', aksi: () => bukaSheet('menu-01') },
+    { label: 'Beli Taso Jamur', ikon: <IconBowl size={24} />, cls: 'qi-red', aksi: () => bukaSheet('menu-02') },
     { label: 'Beli Taso Mercon', ikon: <IconBowl size={24} />, cls: 'qi-red', aksi: () => bukaSheet('menu-03') },
     { label: 'Beli Taso Sosis', ikon: <IconBowl size={24} />, cls: 'qi-orange', aksi: () => bukaSheet('menu-04') },
     { label: 'Promo', ikon: <IconTag size={24} />, cls: 'qi-red', aksi: () => setModal('promo') },
-    { label: 'Lokasi Warung', ikon: <IconPin size={24} />, cls: 'qi-teal', aksi: () => window.open(linkMaps(), '_blank') },
+    { label: 'Lokasi Warung', ikon: <IconPin size={24} />, cls: 'qi-yellow', aksi: () => window.open(linkMaps(), '_blank') },
   ];
 
   return (
     <div className="app">
       {tab === 'beranda' && (
         <div className="tab-fade">
-          {/* ===== Header hijau ===== */}
+          {/* ===== Header merah ===== */}
           <header className="header">
             <div className="header-blobs" aria-hidden="true">
               <span className="blob blob-1" />
@@ -777,7 +777,7 @@ export default function Home() {
                   ) : (
                     <span key={i} className="stempel-box">
                       <span className="sb-gift">
-                        <IconGift size={26} color="#9aa5a0" />
+                        <IconGift size={26} color="#9E9E9E" />
                       </span>
                       <span className="sb-label">Kumpulkan voucher lagi</span>
                     </span>
@@ -803,7 +803,7 @@ export default function Home() {
 
               <div className="voucher-cara">
                 <span className="voucher-cara-icon">
-                  <IconGift size={30} color="#00860f" />
+                  <IconGift size={30} color="#FF7A00" />
                 </span>
                 <div>
                   <b>Cara Mendapatkan Voucher</b>
@@ -933,7 +933,7 @@ export default function Home() {
                       <span className={`status-chip ${stCls}`}>{o.status}</span>
                     </div>
                     <div className="history-mid">
-                      <div className="history-pump green">
+                      <div className="history-pump red">
                         <IconBowl size={20} />
                       </div>
                       <div>
