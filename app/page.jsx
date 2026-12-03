@@ -245,13 +245,6 @@ const IconSparkle = (p) => (
   </svg>
 );
 
-const IconTag = (p) => (
-  <Svg {...p}>
-    <path d="M12 2H2v10l9.3 9.3a1 1 0 0 0 1.4 0l8.6-8.6a1 1 0 0 0 0-1.4Z" />
-    <circle cx="7" cy="7" r="1.5" fill="currentColor" />
-  </Svg>
-);
-
 const IconHelp = (p) => (
   <Svg {...p}>
     <circle cx="12" cy="12" r="9" />
@@ -678,15 +671,6 @@ export default function Home() {
     m.nama.toLowerCase().includes(search.trim().toLowerCase())
   );
 
-  const menuCepat = [
-    { label: 'Beli Taso Keju', ikon: <IconBowl size={24} />, cls: 'qi-red', aksi: () => bukaSheet('menu-01') },
-    { label: 'Beli Taso Jamur', ikon: <IconBowl size={24} />, cls: 'qi-red', aksi: () => bukaSheet('menu-02') },
-    { label: 'Beli Taso Mercon', ikon: <IconBowl size={24} />, cls: 'qi-red', aksi: () => bukaSheet('menu-03') },
-    { label: 'Beli Taso Sosis', ikon: <IconBowl size={24} />, cls: 'qi-orange', aksi: () => bukaSheet('menu-04') },
-    { label: 'Promo', ikon: <IconTag size={24} />, cls: 'qi-red', aksi: () => setModal('promo') },
-    { label: 'Lokasi Warung', ikon: <IconPin size={24} />, cls: 'qi-yellow', aksi: () => window.open(linkMaps(), '_blank') },
-  ];
-
   return (
     <div className="app">
       {tab === 'beranda' && (
@@ -920,22 +904,6 @@ export default function Home() {
                 />
               ))}
             </div>
-          </div>
-
-          {/* ===== Menu cepat ===== */}
-          <h2 className="section-title" style={{ animationDelay: '0.3s' }}>Menu Cepat</h2>
-          <div className="quick-grid">
-            {menuCepat.map((m, i) => (
-              <button
-                key={m.label}
-                className="quick-item"
-                style={{ animationDelay: `${i * 70}ms` }}
-                onClick={m.aksi}
-              >
-                <span className={`quick-icon ${m.cls}`}>{m.ikon}</span>
-                {m.label}
-              </button>
-            ))}
           </div>
 
           {/* ===== Menu ===== */}

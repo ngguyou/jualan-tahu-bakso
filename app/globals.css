@@ -369,58 +369,6 @@ img {
   animation: fadeUp 0.5s ease both;
 }
 
-.quick-grid {
-  margin: 0 18px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-}
-
-.quick-item {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 15px 6px 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink);
-  animation: fadeUp 0.5s ease backwards;
-  transition: transform 0.15s ease, box-shadow 0.2s ease;
-}
-
-.quick-item:active {
-  transform: scale(0.92);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
-}
-
-.quick-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.qi-orange {
-  background: #fff1e6;
-  color: var(--orange);
-}
-
-.qi-red {
-  background: #fdecea;
-  color: var(--red);
-}
-
-.qi-yellow {
-  background: #fff8e1;
-  color: #f0a500;
-}
-
 /* ===== Kartu produk ===== */
 .product-list {
   margin: 0 18px;
@@ -1619,11 +1567,6 @@ input[type='range'].liter-slider {
 
 /* Hover terangkat (hanya di perangkat ber-pointer, HP tetap pakai efek tekan) */
 @media (hover: hover) {
-  .quick-item:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.1);
-  }
-
   .product-card:hover {
     transform: translateY(-2px);
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
