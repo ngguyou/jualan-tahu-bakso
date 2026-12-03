@@ -870,14 +870,28 @@ export default function Home() {
                 </p>
               )}
 
+              <p className="voucher10-title">Voucher Diskon 10%</p>
+              <div className="voucher10-grid">
+                {Array.from({ length: 10 }).map((_, i) =>
+                  i < Math.min(voucher10, 10) ? (
+                    <span key={i} className="voucher10-box isi">
+                      <span className="v10-ticket">
+                        <IconTicket size={20} color="#fff" />
+                      </span>
+                      <span className="v10-claim">Claim 10%</span>
+                    </span>
+                  ) : (
+                    <span key={i} className="voucher10-box">
+                      <span className="v10-empty">10%</span>
+                    </span>
+                  ),
+                )}
+              </div>
+
               {voucher10 > 0 ? (
-                <div className="voucher-banner voucher10">
-                  <IconTicket size={20} />
-                  <div>
-                    <b>Kamu punya {voucher10} Voucher Diskon 10%!</b>
-                    <small>Pilih pembayaran Voucher 10% di checkout — diskon 10% per voucher, bisa sampai 100%.</small>
-                  </div>
-                </div>
+                <p className="voucher10-total">
+                  Total klaim: {Math.min(voucher10, 10) * 10}%
+                </p>
               ) : (
                 <p className="stempel-note">
                   Beli 5 pcs taso (boleh campur varian) = 1 Voucher Diskon 10%!

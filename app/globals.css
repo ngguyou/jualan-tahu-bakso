@@ -2169,6 +2169,71 @@ input[type='range'].liter-slider {
   color: #7a2e00;
 }
 
+/* Grid 10 voucher Diskon 10% (satuan, masing-masing "Claim 10%") */
+.voucher10-title {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.voucher10-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.voucher10-box {
+  min-height: 68px;
+  border: 1.5px dashed #bdbdbd;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 3px 6px;
+  background: #fff;
+}
+
+.voucher10-box.isi {
+  border-style: solid;
+  border-color: var(--orange);
+  background: var(--orange-soft);
+}
+
+.v10-ticket {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--orange);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.v10-claim {
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  color: #7a2e00;
+}
+
+.v10-empty {
+  font-size: 12px;
+  font-weight: 800;
+  color: #bdbdbd;
+}
+
+.voucher10-total {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
 .stempel-note {
   margin: 8px 0 0;
   font-size: 11.5px;
