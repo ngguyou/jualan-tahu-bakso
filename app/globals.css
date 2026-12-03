@@ -251,6 +251,19 @@ img {
   flex-shrink: 0;
 }
 
+/* ===== Poster promo ===== */
+.poster-banner {
+  margin: 16px 18px 0;
+  border-radius: 18px;
+  overflow: hidden;
+  animation: fadeUp 0.55s ease 0.2s both;
+}
+.poster-banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 /* ===== Carousel promo ===== */
 .carousel {
   margin: 16px 18px 0;

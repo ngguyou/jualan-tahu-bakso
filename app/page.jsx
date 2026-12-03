@@ -685,6 +685,11 @@ export default function Home() {
             </div>
           )}
 
+          {/* ===== Poster promo ===== */}
+          <div className="poster-banner">
+            <img src="/poster-tahu-bakso-paang.jpg" alt="Promo Tahu Bakso Paang — Kemasan Vakum" />
+          </div>
+
           {/* ===== Carousel promo ===== */}
           <div className="carousel">
             <div
