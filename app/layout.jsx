@@ -11,7 +11,7 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: '#EE2737',
+  themeColor: '#6d1a1a',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
@@ -22,7 +22,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="id">
       <head>
-        <meta name="theme-color" content="#EE2737" />
+        <meta name="theme-color" content="#6d1a1a" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
