@@ -715,11 +715,6 @@ export default function Home() {
             </div>
           </header>
 
-          {/* ===== Poster promo ===== */}
-          <div className="poster-banner">
-            <img src="/poster-tahu-bakso-paang.jpg" alt="Promo Tahu Bakso Paang — Kemasan Vakum" />
-          </div>
-
           {/* ===== Sapaan ===== */}
           <div className="header-greet-block">
             <p className="header-greet">{sapaan()}, Bos!</p>
@@ -739,6 +734,11 @@ export default function Home() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
+          </div>
+
+          {/* ===== Poster promo ===== */}
+          <div className="poster-banner">
+            <img src="/poster-tahu-bakso-paang.jpg" alt="Promo Tahu Bakso Paang — Kemasan Vakum" />
           </div>
 
           {/* ===== Panel Voucher loyalitas ===== */}
