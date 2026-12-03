@@ -824,6 +824,21 @@ input[type='range'].liter-slider {
   color: var(--red-dark);
 }
 
+.total-diskon {
+  background: #fff3e0;
+  margin-top: 8px;
+  padding: 10px 15px;
+}
+
+.total-diskon span {
+  color: #c2410c;
+}
+
+.total-diskon b {
+  font-size: 15px;
+  color: #c2410c;
+}
+
 .pay-title {
   font-size: 14px;
   font-weight: 800;
@@ -2146,6 +2161,12 @@ input[type='range'].liter-slider {
 
 .voucher-banner small {
   font-size: 11.5px;
+}
+
+.voucher-banner.voucher10 {
+  background: #fff3e0;
+  border-color: #ff7a00;
+  color: #7a2e00;
 }
 
 .stempel-note {

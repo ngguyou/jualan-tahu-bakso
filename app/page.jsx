@@ -30,6 +30,7 @@ import {
 const LS_ORDER = 'tb-jualan_order';
 const LS_STEMPEL = 'tb-jualan_stempel';
 const LS_VOUCHER = 'tb-jualan_voucher';
+const LS_VOUCHER10 = 'tb-jualan_voucher10';
 const WA_DEFAULT = '6282220753165';
 const ALAMAT_DEFAULT = 'Purworejo, Jawa Tengah (alamat lengkap menyusul)';
 const MAKS_QTY = 100;
@@ -78,6 +79,10 @@ const FAQ = [
     a: 'Setiap pesanan yang berhasil = 1 stempel di Kartu Stempel. Setelah 10 stempel, kamu dapat 1 Voucher Paket Taso isi 4. Pakai voucher di checkout — total jadi Rp0, gratis!',
   },
   {
+    q: 'Bagaimana cara dapat voucher diskon 10%?',
+    a: 'Beli 5 pcs taso dalam satu pesanan (boleh campur varian Keju, Jamur, Mercon, Sosis) dan kamu dapat 1 Voucher Diskon 10% untuk pesanan berikutnya. Pesanan yang dibayar pakai voucher tidak dapat voucher baru. Tahu Bakso Frozen tidak dihitung pcs.',
+  },
+  {
     q: 'Di mana lokasi warungnya?',
     a: 'Alamat warung tertera di tab Akun. Tekan "Buka Maps" untuk petunjuk arah.',
   },
@@ -124,6 +129,7 @@ function sapaan() {
 function labelBayar(bayar) {
   if (bayar === 'tunai') return 'Tunai';
   if (bayar === 'voucher') return 'Voucher (Gratis)';
+  if (bayar === 'voucher10') return 'Voucher 10%';
   return 'QRIS';
 }
 
@@ -304,9 +310,11 @@ export default function Home() {
   const [ready, setReady] = useState(false);
   const [errFb, setErrFb] = useState('');
   const [nomorOrderSaya, setNomorOrderSaya] = useState([]);
-  // Loyalitas: 1 pesanan berbayar = 1 stempel; 10 stempel = 1 voucher.
+  // Loyalitas: 1 pesanan berbayar = 1 stempel; 10 stempel = 1 voucher gratis.
+  // Beli 5 pcs taso dalam satu pesanan = 1 Voucher Diskon 10%.
   const [stempel, setStempel] = useState(0);
   const [voucher, setVoucher] = useState(0);
+  const [voucher10, setVoucher10] = useState(0);
   const [menu, setMenu] = useState([]);
   const [riwayat, setRiwayat] = useState([]);
   const [riwayatDimuat, setRiwayatDimuat] = useState(false);
@@ -348,6 +356,8 @@ export default function Home() {
       if (Number.isFinite(s)) setStempel(Math.min(9, Math.max(0, s)));
       const v = Number(window.localStorage.getItem(LS_VOUCHER) || 0);
       if (Number.isFinite(v)) setVoucher(Math.max(0, v));
+      const v10 = Number(window.localStorage.getItem(LS_VOUCHER10) || 0);
+      if (Number.isFinite(v10)) setVoucher10(Math.max(0, v10));
     } catch (e) {
       console.log('Gagal memuat data perangkat:', e);
     }
@@ -367,6 +377,10 @@ export default function Home() {
   useEffect(() => {
     if (loaded) window.localStorage.setItem(LS_VOUCHER, String(voucher));
   }, [voucher, loaded]);
+
+  useEffect(() => {
+    if (loaded) window.localStorage.setItem(LS_VOUCHER10, String(voucher10));
+  }, [voucher10, loaded]);
 
   /* ----- Muat menu & pengaturan dari Firestore (real-time) ----- */
   useEffect(() => {
@@ -462,8 +476,13 @@ export default function Home() {
   const qtyMaks = Math.max(1, Math.min(MAKS_QTY, stokAktif));
   const kemasanAktif = menuAktif ? kemasanOptions(menuAktif)[kemasanIdx] || kemasanOptions(menuAktif)[0] : null;
   const totalHarga = Math.round(qty * hargaAktif);
-  // Bayar pakai voucher: total jadi Rp0 (gratis).
-  const totalBayar = bayar === 'voucher' ? 0 : totalHarga;
+  // Bayar pakai voucher gratis: total jadi Rp0.
+  // Bayar pakai Voucher 10%: total didiskon 10%.
+  const totalBayar =
+    bayar === 'voucher' ? 0 : bayar === 'voucher10' ? Math.round(totalHarga * 0.9) : totalHarga;
+  const diskonBayar = bayar === 'voucher10' ? totalHarga - totalBayar : 0;
+  // Jumlah pcs taso di pesanan ini (hanya varian Taso; Frozen tidak dihitung).
+  const pcsTaso = menuAktif && menuAktif.kategori === 'Taso' ? qty : 0;
 
   function bukaSheet(id) {
     setSheetMenu(id);
@@ -510,6 +529,10 @@ export default function Home() {
       setErrCo('Kamu belum punya voucher. Beli 10x untuk mendapatkan Voucher Paket Taso isi 4.');
       return;
     }
+    if (bayar === 'voucher10' && voucher10 < 1) {
+      setErrCo('Kamu belum punya Voucher Diskon 10%. Beli 5 pcs taso untuk mendapatkannya.');
+      return;
+    }
     const db = getDb();
     if (!db) {
       setErrCo('Tidak tersambung ke server. Periksa koneksi lalu coba lagi.');
@@ -545,6 +568,8 @@ export default function Home() {
         hp,
         alamat,
         pembayaran: bayar,
+        diskon: bayar === 'voucher10' ? 10 : 0,
+        subtotal: totalHarga,
         items: [item],
         total: totalBayar,
         status: 'Diproses',
@@ -557,20 +582,37 @@ export default function Home() {
       await batch.commit();
       setNomorOrderSaya((prev) => [nomor, ...prev.filter((n) => n !== nomor)]);
       setSukses({ ...order, tanggalISO: new Date().toISOString() });
-      // Loyalitas: 1 pesanan berbayar = 1 stempel; 10 stempel = 1 voucher.
-      // Pesanan voucher (gratis) tidak menambah stempel.
+      // Loyalitas: 1 pesanan berbayar = 1 stempel; 10 stempel = 1 voucher gratis.
+      // Pesanan Tunai berisi 5 pcs taso atau lebih (boleh campur varian)
+      // dapat 1 Voucher Diskon 10% (tepat 1 per pesanan, bukan per kelipatan).
+      // Pesanan yang dibayar pakai voucher apa pun tidak menambah stempel
+      // dan tidak dapat voucher 10% baru.
       if (bayar === 'voucher') {
         setVoucher((v) => Math.max(0, v - 1));
         showToast('Pesanan berhasil dibuat! Cek statusnya di tab Riwayat.');
+      } else if (bayar === 'voucher10') {
+        setVoucher10((v) => Math.max(0, v - 1));
+        showToast('Pesanan berhasil dibuat! Cek statusnya di tab Riwayat.');
       } else {
+        const dapatVoucher10 = pcsTaso >= 5;
         const stempelBaru = stempel + 1;
         if (stempelBaru >= 10) {
           setStempel(0);
           setVoucher((v) => v + 1);
-          showToast('Selamat! Kamu dapat Voucher Paket Taso isi 4 — Gratis!');
+          if (dapatVoucher10) {
+            setVoucher10((v) => v + 1);
+            showToast('Selamat! Kamu dapat Voucher Paket Taso isi 4 — Gratis! + Voucher Diskon 10%!');
+          } else {
+            showToast('Selamat! Kamu dapat Voucher Paket Taso isi 4 — Gratis!');
+          }
         } else {
           setStempel(stempelBaru);
-          showToast('Pesanan berhasil dibuat! Cek statusnya di tab Riwayat.');
+          if (dapatVoucher10) {
+            setVoucher10((v) => v + 1);
+            showToast('Pesanan berhasil dibuat! Kamu dapat Voucher Diskon 10%!');
+          } else {
+            showToast('Pesanan berhasil dibuat! Cek statusnya di tab Riwayat.');
+          }
         }
       }
     } catch (e) {
@@ -588,9 +630,11 @@ export default function Home() {
     window.localStorage.removeItem(LS_ORDER);
     window.localStorage.removeItem(LS_STEMPEL);
     window.localStorage.removeItem(LS_VOUCHER);
+    window.localStorage.removeItem(LS_VOUCHER10);
     setNomorOrderSaya([]);
     setStempel(0);
     setVoucher(0);
+    setVoucher10(0);
     setRiwayat([]);
     showToast('Data perangkat berhasil direset.');
   }
@@ -790,7 +834,7 @@ export default function Home() {
                   <IconGift size={20} />
                   <div>
                     <b>Kamu punya {voucher} Voucher Paket Taso isi 4 — Gratis!</b>
-                    <small>Pilih pembayaran Voucher di checkout, total jadi Rp0.</small>
+                    <small>Pilih pembayaran Voucher Gratis di checkout, total jadi Rp0.</small>
                   </div>
                 </div>
               ) : (
@@ -801,6 +845,20 @@ export default function Home() {
                 </p>
               )}
 
+              {voucher10 > 0 ? (
+                <div className="voucher-banner voucher10">
+                  <IconTicket size={20} />
+                  <div>
+                    <b>Kamu punya {voucher10} Voucher Diskon 10%!</b>
+                    <small>Pilih pembayaran Voucher 10% di checkout, total dipotong 10%.</small>
+                  </div>
+                </div>
+              ) : (
+                <p className="stempel-note">
+                  Beli 5 pcs taso (boleh campur varian) = 1 Voucher Diskon 10%!
+                </p>
+              )}
+
               <div className="voucher-cara">
                 <span className="voucher-cara-icon">
                   <IconGift size={24} color="#FF7A00" />
@@ -808,8 +866,8 @@ export default function Home() {
                 <div>
                   <b>Cara Mendapatkan Voucher</b>
                   <small>
-                    Beli 10 kali di warung Tahu Bakso Paang untuk mendapatkan 1 voucher Paket Taso isi 4
-                    gratis.
+                    Beli 10 kali untuk 1 voucher Paket Taso isi 4 gratis. Beli 5 pcs taso (boleh
+                    campur varian) untuk 1 Voucher Diskon 10%.
                   </small>
                 </div>
                 <button className="voucher-cara-btn" onClick={() => setModal('voucher')}>
@@ -1018,7 +1076,7 @@ export default function Home() {
             <p className="hint">
               Aplikasi jualan tahu bakso (Campur Sari) — pesan tahu bakso
               dan lacak riwayat pesanan. Tanpa login. Kumpulkan stempel,
-              dapat voucher gratis.
+              dapat voucher gratis. Beli 5 pcs taso, dapat Voucher Diskon 10%.
             </p>
             <div className="info-list">
               <div>
@@ -1109,6 +1167,12 @@ export default function Home() {
                     <span>Pembayaran</span>
                     <b>{labelBayar(sukses.pembayaran)}</b>
                   </div>
+                  {sukses.diskon > 0 && (
+                    <div className="receipt-row">
+                      <span>Diskon 10%</span>
+                      <b>−{formatIDR((sukses.subtotal || 0) - (sukses.total || 0))}</b>
+                    </div>
+                  )}
                   <div className="receipt-row">
                     <span>Nama</span>
                     <b>{sukses.pelanggan}</b>
@@ -1242,10 +1306,27 @@ export default function Home() {
                   />
                 </div>
 
-                <div className="total-box">
-                  <span>Total harga</span>
-                  <b>{formatIDR(totalBayar)}</b>
-                </div>
+                {bayar === 'voucher10' ? (
+                  <>
+                    <div className="total-box">
+                      <span>Subtotal</span>
+                      <b>{formatIDR(totalHarga)}</b>
+                    </div>
+                    <div className="total-box total-diskon">
+                      <span>Diskon 10%</span>
+                      <b>−{formatIDR(diskonBayar)}</b>
+                    </div>
+                    <div className="total-box">
+                      <span>Total bayar</span>
+                      <b>{formatIDR(totalBayar)}</b>
+                    </div>
+                  </>
+                ) : (
+                  <div className="total-box">
+                    <span>Total harga</span>
+                    <b>{formatIDR(totalBayar)}</b>
+                  </div>
+                )}
 
                 <p className="pay-title">Pilih Pembayaran</p>
                 <div
@@ -1262,6 +1343,23 @@ export default function Home() {
                   <span className="pay-radio" />
                 </div>
                 <div
+                  className={`pay-option${bayar === 'voucher10' ? ' active' : ''}${voucher10 < 1 ? ' disabled' : ''}`}
+                  onClick={() => voucher10 > 0 && setBayar('voucher10')}
+                >
+                  <div className="pay-icon">
+                    <IconTicket size={20} />
+                  </div>
+                  <div>
+                    <b>Voucher 10%</b>
+                    <small>
+                      {voucher10 > 0
+                        ? `Diskon 10% (kamu punya ${voucher10})`
+                        : 'Kamu belum punya — beli 5 pcs taso untuk mendapatkannya'}
+                    </small>
+                  </div>
+                  <span className="pay-radio" />
+                </div>
+                <div
                   className={`pay-option${bayar === 'voucher' ? ' active' : ''}${voucher < 1 ? ' disabled' : ''}`}
                   onClick={() => voucher > 0 && setBayar('voucher')}
                 >
@@ -1269,7 +1367,7 @@ export default function Home() {
                     <IconGift size={20} />
                   </div>
                   <div>
-                    <b>Voucher</b>
+                    <b>Voucher Gratis</b>
                     <small>
                       {voucher > 0
                         ? `Paket Taso isi 4 — Gratis (kamu punya ${voucher})`
@@ -1363,9 +1461,12 @@ export default function Home() {
             <ul className="voucher-rules">
               <li>1 pesanan = 1 stempel di Kartu Stempel.</li>
               <li>10 stempel = 1 voucher Paket Taso isi 4.</li>
-              <li>Pakai voucher di checkout — total jadi Rp0, gratis.</li>
+              <li>Pakai voucher gratis di checkout — total jadi Rp0, gratis.</li>
+              <li>Beli 5 pcs taso dalam satu pesanan (boleh campur varian) = 1 Voucher Diskon 10%.</li>
+              <li>Pakai Voucher 10% di checkout — total dipotong 10%.</li>
               <li>Voucher bisa menumpuk: beli 10x lagi, dapat voucher lagi.</li>
-              <li>Pesanan gratis (pakai voucher) tidak menambah stempel.</li>
+              <li>Pesanan yang dibayar pakai voucher tidak menambah stempel dan tidak dapat voucher baru.</li>
+              <li>Tahu Bakso Frozen tidak dihitung pcs.</li>
             </ul>
             <p style={{ fontSize: 13, color: 'var(--muted)', marginTop: 14 }}>
               Stempel dan voucher tersimpan di HP ini dan berlaku di warung Tahu Bakso Paang (Campur
