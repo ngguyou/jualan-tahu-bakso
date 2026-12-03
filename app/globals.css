@@ -1649,20 +1649,6 @@ input[type='range'].liter-slider {
   box-shadow: 0 0 0 3px rgba(238, 39, 55, 0.13);
 }
 
-/* Banner poster di Beranda */
-.poster-banner {
-  margin: 14px 16px 0;
-  border-radius: 18px;
-  overflow: hidden;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
-  animation: fadeUp 0.5s ease 0.2s backwards;
-}
-
-.poster-banner img {
-  width: 100%;
-  height: auto;
-}
-
 /* Grid menu 2 kolom dengan foto */
 .menu-grid {
   display: grid;
@@ -1909,7 +1895,7 @@ input[type='range'].liter-slider {
   position: relative;
   overflow: hidden;
   background: linear-gradient(120deg, #ff7a00 0%, #ee2737 45%, #b3121f 75%, #7a0e16 100%);
-  padding: 16px 16px 18px;
+  padding: 12px 14px 14px;
   color: #fff;
 }
 
@@ -1925,9 +1911,9 @@ input[type='range'].liter-slider {
 }
 
 .voucher-hero-title {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   max-width: 62%;
-  font-size: 21px;
+  font-size: 17px;
   font-style: italic;
   font-weight: 900;
   line-height: 1.15;
@@ -1936,7 +1922,7 @@ input[type='range'].liter-slider {
 
 .voucher-hero-free {
   display: block;
-  font-size: 42px;
+  font-size: 32px;
   font-style: italic;
   font-weight: 900;
   color: #ffe45c;
@@ -1945,9 +1931,9 @@ input[type='range'].liter-slider {
 }
 
 .voucher-hero-sub {
-  margin: 8px 0 0;
+  margin: 6px 0 0;
   max-width: 60%;
-  font-size: 12.5px;
+  font-size: 11.5px;
   line-height: 1.45;
   color: rgba(255, 255, 255, 0.92);
 }
@@ -1963,10 +1949,10 @@ input[type='range'].liter-slider {
 
 .voucher-hero-badge {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 58px;
-  height: 58px;
+  top: 10px;
+  right: 10px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #ffe45c, #f0a500 70%);
   color: #4a3400;
@@ -1974,7 +1960,7 @@ input[type='range'].liter-slider {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-size: 19px;
+  font-size: 15px;
   font-weight: 900;
   line-height: 1;
   transform: rotate(10deg);
@@ -1982,7 +1968,7 @@ input[type='range'].liter-slider {
 }
 
 .voucher-hero-badge small {
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 800;
 }
 
@@ -1992,23 +1978,23 @@ input[type='range'].liter-slider {
 }
 
 .voucher-hero-spark.s1 {
-  top: 54px;
-  right: 106px;
+  top: 40px;
+  right: 96px;
 }
 
 .voucher-hero-spark.s2 {
-  top: 16px;
-  right: 82px;
+  top: 10px;
+  right: 72px;
 }
 
 .voucher-hero-spark.s3 {
-  bottom: 14px;
-  right: 116px;
+  bottom: 10px;
+  right: 104px;
 }
 
 /* Isi panel */
 .voucher-body {
-  padding: 16px;
+  padding: 12px;
   background: #fff8e1;
 }
 
@@ -2019,8 +2005,8 @@ input[type='range'].liter-slider {
 }
 
 .voucher-anda-icon {
-  width: 42px;
-  height: 42px;
+  width: 34px;
+  height: 34px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -2029,12 +2015,12 @@ input[type='range'].liter-slider {
 
 .voucher-anda b {
   display: block;
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .voucher-anda small {
   display: block;
-  font-size: 12.5px;
+  font-size: 11.5px;
   color: var(--muted);
   line-height: 1.4;
 }
@@ -2044,18 +2030,18 @@ input[type='range'].liter-slider {
   flex-shrink: 0;
   background: linear-gradient(120deg, #ee2737, #b3121f);
   color: #fff;
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 800;
   border-radius: 999px;
-  padding: 7px 14px;
+  padding: 6px 12px;
   box-shadow: 0 3px 8px rgba(179, 18, 31, 0.35);
 }
 
 .voucher-progress {
-  height: 10px;
+  height: 8px;
   border-radius: 999px;
   background: #eeeeee;
-  margin-top: 12px;
+  margin-top: 10px;
   overflow: hidden;
 }
 
@@ -2070,20 +2056,20 @@ input[type='range'].liter-slider {
 .stempel-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
-  margin-top: 14px;
+  gap: 6px;
+  margin-top: 10px;
 }
 
 .stempel-box {
-  min-height: 88px;
+  min-height: 68px;
   border: 1.5px dashed #bdbdbd;
-  border-radius: 12px;
+  border-radius: 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 10px 4px 8px;
+  gap: 4px;
+  padding: 8px 3px 6px;
   background: #fff;
 }
 
@@ -2094,15 +2080,15 @@ input[type='range'].liter-slider {
 }
 
 .sb-check {
-  width: 30px;
-  height: 30px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: var(--red);
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: 13px;
   font-weight: 900;
 }
 
@@ -2110,11 +2096,11 @@ input[type='range'].liter-slider {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 30px;
+  height: 24px;
 }
 
 .sb-label {
-  font-size: 10.5px;
+  font-size: 9.5px;
   font-weight: 700;
   line-height: 1.25;
   text-align: center;
@@ -2132,26 +2118,26 @@ input[type='range'].liter-slider {
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  margin-top: 12px;
+  margin-top: 10px;
   background: #fff8e1;
   border: 1.5px dashed #f0a500;
   border-radius: 14px;
-  padding: 12px;
+  padding: 10px;
   color: #7a5c00;
 }
 
 .voucher-banner b {
   display: block;
-  font-size: 13.5px;
+  font-size: 12.5px;
 }
 
 .voucher-banner small {
-  font-size: 12.5px;
+  font-size: 11.5px;
 }
 
 .stempel-note {
-  margin: 10px 0 0;
-  font-size: 12.5px;
+  margin: 8px 0 0;
+  font-size: 11.5px;
   color: var(--muted);
 }
 
@@ -2159,11 +2145,11 @@ input[type='range'].liter-slider {
 .voucher-cara {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 14px;
+  gap: 8px;
+  margin-top: 10px;
   background: #fff3e0;
   border-radius: 16px;
-  padding: 12px;
+  padding: 10px;
 }
 
 .voucher-cara-icon {
@@ -2175,12 +2161,12 @@ input[type='range'].liter-slider {
 
 .voucher-cara b {
   display: block;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .voucher-cara small {
   display: block;
-  font-size: 12.5px;
+  font-size: 11.5px;
   color: #7a5c00;
   line-height: 1.45;
   margin-top: 2px;
@@ -2192,8 +2178,8 @@ input[type='range'].liter-slider {
   background: #fff;
   border: 1px solid #ffcc80;
   border-radius: 999px;
-  padding: 8px 12px;
-  font-size: 12.5px;
+  padding: 7px 10px;
+  font-size: 11.5px;
   font-weight: 800;
   color: var(--red-dark);
   white-space: nowrap;

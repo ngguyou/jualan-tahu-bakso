@@ -718,11 +718,6 @@ export default function Home() {
             </div>
           </div>
 
-          {/* ===== Poster promo ===== */}
-          <div className="poster-banner">
-            <img src="/poster-tahu-bakso-paang.jpg" alt="Promo Tahu Bakso Paang — Kemasan Vakum" />
-          </div>
-
           {/* ===== Panel Voucher loyalitas ===== */}
           <div className="voucher-panel">
             <div className="voucher-hero">
@@ -735,7 +730,7 @@ export default function Home() {
                 Belanja tahu bakso makin hemat dengan voucher spesial dari Campur Sari
               </p>
               <span className="voucher-hero-gift" aria-hidden="true">
-                <IconGift size={96} color="#ffffff" />
+                <IconGift size={72} color="#ffffff" />
               </span>
               <span className="voucher-hero-badge">
                 10x
@@ -755,7 +750,7 @@ export default function Home() {
             <div className="voucher-body">
               <div className="voucher-anda">
                 <span className="voucher-anda-icon">
-                  <IconTicket size={30} color="#f0a500" />
+                  <IconTicket size={24} color="#f0a500" />
                 </span>
                 <div>
                   <b>Voucher Anda</b>
@@ -777,7 +772,7 @@ export default function Home() {
                   ) : (
                     <span key={i} className="stempel-box">
                       <span className="sb-gift">
-                        <IconGift size={26} color="#9E9E9E" />
+                        <IconGift size={22} color="#9E9E9E" />
                       </span>
                       <span className="sb-label">Kumpulkan voucher lagi</span>
                     </span>
@@ -803,7 +798,7 @@ export default function Home() {
 
               <div className="voucher-cara">
                 <span className="voucher-cara-icon">
-                  <IconGift size={30} color="#FF7A00" />
+                  <IconGift size={24} color="#FF7A00" />
                 </span>
                 <div>
                   <b>Cara Mendapatkan Voucher</b>
