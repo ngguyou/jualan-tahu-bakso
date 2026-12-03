@@ -18,18 +18,16 @@ import {
 
 /* ================= Tahu Bakso Paang — Jualan gaya Lek Supi (tanpa login) =================
    Aplikasi jualan Tahu Bakso Paang (merek Campur Sari) untuk pelanggan.
-   Pola UI/UX meniru aplikasi Lek Supi: hijau Gojek #00AA13, kartu saldo +
-   Top Up, carousel promo, beli cepat, order sheet, layar sukses, tab
+   Pola UI/UX meniru aplikasi Lek Supi: hijau Gojek #00AA13,
+   carousel promo, beli cepat, order sheet, layar sukses, tab
    Riwayat, tab Akun, bottom nav, PWA.
    Data menu/pesanan/pengaturan di Firestore proyek gudang-obat1 — SAMA
    dengan aplikasi toko Tahu Bakso yang sudah live, supaya order dari
    aplikasi ini masuk ke tempat yang sama dan terlihat di dashboard admin.
-   Yang tetap di localStorage perangkat: saldo dan daftar nomor order.
+   Yang tetap di localStorage perangkat: daftar nomor order.
    Harga frozen pack Rp20.000 (isi 10 pcs) adalah ASUMSI — perlu konfirmasi user. */
 
-const LS_SALDO = 'tb-jualan_saldo';
 const LS_ORDER = 'tb-jualan_order';
-const DEFAULT_SALDO = 50000;
 const WA_DEFAULT = '6282220753165';
 const ALAMAT_DEFAULT = 'Purworejo, Jawa Tengah (alamat lengkap menyusul)';
 const MAKS_QTY = 100;
@@ -72,10 +70,6 @@ const FAQ = [
   {
     q: 'Apakah bisa bayar tunai?',
     a: 'Bisa. Pilih pembayaran Tunai saat konfirmasi, bayar saat tahu bakso diterima atau diantar.',
-  },
-  {
-    q: 'Bagaimana cara top up saldo?',
-    a: 'Tekan tombol Top Up di kartu saldo, pilih nominal, lalu konfirmasi. Saldo langsung bertambah.',
   },
   {
     q: 'Di mana lokasi warungnya?',
@@ -122,7 +116,6 @@ function sapaan() {
 }
 
 function labelBayar(bayar) {
-  if (bayar === 'saldo') return 'Saldo Tahu Bakso';
   if (bayar === 'tunai') return 'Tunai';
   return 'QRIS';
 }
@@ -294,7 +287,6 @@ export default function Home() {
   const [loaded, setLoaded] = useState(false);
   const [ready, setReady] = useState(false);
   const [errFb, setErrFb] = useState('');
-  const [saldo, setSaldo] = useState(DEFAULT_SALDO);
   const [nomorOrderSaya, setNomorOrderSaya] = useState([]);
   const [menu, setMenu] = useState([]);
   const [riwayat, setRiwayat] = useState([]);
@@ -311,7 +303,7 @@ export default function Home() {
   const [sheetMenu, setSheetMenu] = useState(null);
   const [qty, setQty] = useState(1);
   const [kemasanIdx, setKemasanIdx] = useState(0);
-  const [bayar, setBayar] = useState('saldo');
+  const [bayar, setBayar] = useState('tunai');
   const [coNama, setCoNama] = useState('');
   const [coHp, setCoHp] = useState('');
   const [coAlamat, setCoAlamat] = useState('');
@@ -320,21 +312,17 @@ export default function Home() {
   const [sukses, setSukses] = useState(null);
 
   // Modal lain
-  const [modal, setModal] = useState(null); // promo | bantuan | topup
+  const [modal, setModal] = useState(null); // promo | bantuan
 
   const [promoAktif, setPromoAktif] = useState(0);
-  const [topupNominal, setTopupNominal] = useState(50000);
-  const [topupCustom, setTopupCustom] = useState('');
 
   // Install PWA
   const [installEvt, setInstallEvt] = useState(null);
   const [installTutup, setInstallTutup] = useState(false);
 
-  /* ----- Muat saldo & daftar order perangkat dari localStorage ----- */
+  /* ----- Muat daftar order perangkat dari localStorage ----- */
   useEffect(() => {
     try {
-      const s = window.localStorage.getItem(LS_SALDO);
-      if (s !== null) setSaldo(Number(s));
       const o = window.localStorage.getItem(LS_ORDER);
       if (o) setNomorOrderSaya(JSON.parse(o));
     } catch (e) {
@@ -343,10 +331,7 @@ export default function Home() {
     setLoaded(true);
   }, []);
 
-  /* ----- Simpan saldo & daftar order ke localStorage ----- */
-  useEffect(() => {
-    if (loaded) window.localStorage.setItem(LS_SALDO, String(saldo));
-  }, [saldo, loaded]);
+  /* ----- Simpan daftar order ke localStorage ----- */
   useEffect(() => {
     if (loaded) window.localStorage.setItem(LS_ORDER, JSON.stringify(nomorOrderSaya));
   }, [nomorOrderSaya, loaded]);
@@ -450,7 +435,7 @@ export default function Home() {
     setSheetMenu(id);
     setQty(1);
     setKemasanIdx(0);
-    setBayar('saldo');
+    setBayar('tunai');
     setErrCo('');
     setSukses(null);
   }
@@ -481,10 +466,6 @@ export default function Home() {
     }
     if (!alamat) {
       setErrCo('Isi Alamat pengiriman.');
-      return;
-    }
-    if (bayar === 'saldo' && saldo < totalHarga) {
-      setErrCo('Saldo tidak cukup, silakan top up dulu.');
       return;
     }
     if (stokAktif < qty) {
@@ -536,7 +517,6 @@ export default function Home() {
       batch.set(doc(db, 'pesanan', nomor), order);
       batch.update(doc(db, 'menu', menuAktif.id), { stok: increment(-qty) });
       await batch.commit();
-      if (bayar === 'saldo') setSaldo((prev) => prev - totalHarga);
       setNomorOrderSaya((prev) => [nomor, ...prev.filter((n) => n !== nomor)]);
       setSukses({ ...order, tanggalISO: new Date().toISOString() });
       showToast('Pesanan berhasil dibuat! Cek statusnya di tab Riwayat.');
@@ -547,27 +527,12 @@ export default function Home() {
     setMemproses(false);
   }
 
-  /* ----- Top up ----- */
-  function konfirmasiTopup() {
-    const nominal = topupCustom ? Number(topupCustom) : topupNominal;
-    if (!nominal || nominal < 10000) {
-      showToast('Minimal top up Rp10.000.');
-      return;
-    }
-    setSaldo((prev) => prev + nominal);
-    setModal(null);
-    setTopupCustom('');
-    showToast('Top up ' + formatIDR(nominal) + ' berhasil!');
-  }
-
   /* ----- Akun: reset data perangkat ----- */
   function resetData() {
-    if (!window.confirm('Reset data perangkat? Saldo dan riwayat pesanan di HP ini akan kembali ke awal. Menu dan pesanan di server tidak ikut terhapus.')) {
+    if (!window.confirm('Reset data perangkat? Riwayat pesanan di HP ini akan kembali ke awal. Menu dan pesanan di server tidak ikut terhapus.')) {
       return;
     }
-    window.localStorage.removeItem(LS_SALDO);
     window.localStorage.removeItem(LS_ORDER);
-    setSaldo(DEFAULT_SALDO);
     setNomorOrderSaya([]);
     setRiwayat([]);
     showToast('Data perangkat berhasil direset.');
@@ -629,20 +594,6 @@ export default function Home() {
               {alamatToko}
             </div>
           </header>
-
-          {/* ===== Kartu saldo ===== */}
-          <div className="balance-card">
-            <div className="balance-icon">
-              <IconWallet size={24} color="#00AA13" />
-            </div>
-            <div>
-              <div className="balance-label">Saldo Tahu Bakso</div>
-              <div className="balance-amount">{formatIDR(saldo)}</div>
-            </div>
-            <button className="btn-topup" onClick={() => setModal('topup')}>
-              Top Up
-            </button>
-          </div>
 
           {/* ===== Search ===== */}
           <div className="search-wrap">
@@ -856,7 +807,7 @@ export default function Home() {
         <div className="tab-fade">
           <div className="page-head">
             <h1>Akun Saya</h1>
-            <p>Kelola saldo dan info warung Tahu Bakso Paang.</p>
+            <p>Kelola info warung Tahu Bakso Paang.</p>
           </div>
 
           <div className="profile-card">
@@ -864,17 +815,6 @@ export default function Home() {
             <div>
               <b>{namaToko}</b>
               <small>Campur Sari · Purworejo</small>
-            </div>
-          </div>
-
-          <div className="account-card">
-            <h3>Saldo Saya</h3>
-            <p className="hint">Saldo dipakai untuk pembayaran lewat Saldo Tahu Bakso.</p>
-            <div className="saldo-row">
-              <b>{formatIDR(saldo)}</b>
-              <button className="btn-topup" onClick={() => setModal('topup')}>
-                Top Up
-              </button>
             </div>
           </div>
 
@@ -923,8 +863,8 @@ export default function Home() {
           <div className="account-card">
             <h3>Tentang Aplikasi</h3>
             <p className="hint">
-              Aplikasi jualan tahu bakso (Campur Sari) — pesan tahu bakso, top up
-              saldo, dan lacak riwayat pesanan. Tanpa login.
+              Aplikasi jualan tahu bakso (Campur Sari) — pesan tahu bakso
+              dan lacak riwayat pesanan. Tanpa login.
             </p>
             <div className="info-list">
               <div>
@@ -1155,21 +1095,6 @@ export default function Home() {
 
                 <p className="pay-title">Pilih Pembayaran</p>
                 <div
-                  className={`pay-option${bayar === 'saldo' ? ' active' : ''}${
-                    saldo < totalHarga ? ' disabled' : ''
-                  }`}
-                  onClick={() => saldo >= totalHarga && setBayar('saldo')}
-                >
-                  <div className="pay-icon">
-                    <IconWallet size={20} />
-                  </div>
-                  <div>
-                    <b>Saldo Tahu Bakso</b>
-                    <small>Saldo kamu: {formatIDR(saldo)}</small>
-                  </div>
-                  <span className="pay-radio" />
-                </div>
-                <div
                   className={`pay-option${bayar === 'tunai' ? ' active' : ''}`}
                   onClick={() => setBayar('tunai')}
                 >
@@ -1209,48 +1134,6 @@ export default function Home() {
                 </button>
               </>
             )}
-          </div>
-        </div>
-      )}
-
-      {/* ===== Modal Top Up ===== */}
-      {modal === 'topup' && (
-        <div className="modal-overlay" onClick={() => setModal(null)}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-title">
-              Top Up Saldo
-              <button className="sheet-close" aria-label="Tutup" onClick={() => setModal(null)}>
-                <IconClose size={17} color="#555" />
-              </button>
-            </div>
-            <div className="chip-row">
-              {[20000, 50000, 100000, 200000].map((n) => (
-                <button
-                  key={n}
-                  className={`chip${topupNominal === n && !topupCustom ? ' active' : ''}`}
-                  onClick={() => {
-                    setTopupNominal(n);
-                    setTopupCustom('');
-                  }}
-                >
-                  {formatIDR(n)}
-                </button>
-              ))}
-            </div>
-            <div className="field" style={{ marginTop: 12 }}>
-              <label>Atau nominal lain (Rp)</label>
-              <input
-                type="number"
-                min="10000"
-                placeholder="Contoh: 75000"
-                value={topupCustom}
-                onChange={(e) => setTopupCustom(e.target.value)}
-              />
-            </div>
-            <button className="btn-primary" onClick={konfirmasiTopup}>
-              Top Up{' '}
-              {formatIDR(topupCustom ? Number(topupCustom) || 0 : topupNominal)}
-            </button>
           </div>
         </div>
       )}
