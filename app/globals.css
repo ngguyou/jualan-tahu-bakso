@@ -157,8 +157,10 @@ img {
 
 .header-name {
   margin: 0;
-  font-size: 22px;
-  font-weight: 800;
+  font-family: 'Dancing Script', cursive;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
   animation: fadeUp 0.5s ease 0.16s backwards;
 }
 
