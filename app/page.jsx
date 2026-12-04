@@ -997,7 +997,7 @@ export default function Home() {
                     style={{ animationDelay: `${0.3 + i * 0.08}s` }}
                   >
                     <div className="menu-photo">
-                      <img src={m.foto || '/menu/taso-keju.jpg'} alt={m.nama} loading="lazy" />
+                      <img src={m.foto || '/menu/taso-keju.jpg'} alt={m.nama} loading="lazy" className={m.segera ? 'menu-photo-blur' : undefined} />
                       {m.segera && <span className="menu-badge segera">SEGERA</span>}
                       {m.segera && <span className="menu-coming-soon">COMING SOON</span>}
                       {m.baru && <span className="menu-badge baru">Baru</span>}

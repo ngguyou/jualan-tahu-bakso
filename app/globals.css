@@ -1677,6 +1677,11 @@ input[type='range'].liter-slider {
   object-fit: cover;
 }
 
+.menu-photo-blur {
+  filter: blur(8px);
+  transform: scale(1.1);
+}
+
 .menu-badge {
   position: absolute;
   top: 8px;
