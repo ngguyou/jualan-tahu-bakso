@@ -1010,9 +1010,6 @@ export default function Home() {
               })}
             </div>
           )}
-          <p className="price-note">
-            Harga dapat berubah sewaktu-waktu.
-          </p>
         </div>
       )}
 

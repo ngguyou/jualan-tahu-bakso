@@ -537,13 +537,6 @@ img {
   box-shadow: none;
 }
 
-.price-note {
-  margin: 12px 18px 0;
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.75);
-  text-align: center;
-}
-
 .empty-search {
   animation: fadeUp 0.45s ease both;
   margin: 8px 18px;
