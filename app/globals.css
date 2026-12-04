@@ -24,6 +24,27 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Baloo 2';
+  src: url('/fonts/baloo-2-800.woff2') format('woff2');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Gradasi nama toko bergerak pelan (putih -> kuning -> oranye) */
+@keyframes brand-shimmer {
+  0% {
+    background-position: 0% 0;
+  }
+  50% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0% 0;
+  }
+}
+
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
@@ -131,12 +152,20 @@ img {
 }
 
 .header-brand {
-  font-family: 'Dancing Script', cursive;
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: 0;
+  font-family: 'Baloo 2', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
   line-height: 1.1;
-  animation: popSoft 0.5s ease 0.05s backwards;
+  background: linear-gradient(90deg, #ffffff 0%, #ffe082 45%, #ffb300 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35));
+  animation: popSoft 0.5s ease 0.05s backwards, brand-shimmer 5s ease-in-out infinite;
 }
 
 .header-brand small {
@@ -146,6 +175,10 @@ img {
   font-weight: 500;
   opacity: 0.85;
   letter-spacing: 0.4px;
+  background: none;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
 }
 
 .header-greet {
@@ -1745,10 +1778,19 @@ input[type='range'].liter-slider {
 }
 
 .menu-panel-head b {
-  font-family: 'Dancing Script', cursive;
-  font-size: 22px;
-  font-weight: 700;
+  font-family: 'Baloo 2', sans-serif;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
   line-height: 1.2;
+  background: linear-gradient(90deg, #ffffff 0%, #ffe082 45%, #ffb300 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.4));
+  animation: brand-shimmer 5s ease-in-out infinite;
 }
 
 .menu-panel-head small {
