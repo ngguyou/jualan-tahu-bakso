@@ -1762,8 +1762,6 @@ input[type='range'].liter-slider {
 .menu-panel.open .menu-item:nth-child(2) { animation-delay: 0.1s; }
 .menu-panel.open .menu-item:nth-child(3) { animation-delay: 0.15s; }
 .menu-panel.open .menu-item:nth-child(4) { animation-delay: 0.2s; }
-.menu-panel.open .menu-item:nth-child(5) { animation-delay: 0.25s; }
-.menu-panel.open .menu-item:nth-child(6) { animation-delay: 0.3s; }
 
 .menu-cta {
   margin-top: auto;

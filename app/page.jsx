@@ -1294,38 +1294,22 @@ export default function Home() {
             className="menu-item"
             onClick={() => {
               setMenuBuka(false);
+              setTab('akun');
+            }}
+          >
+            Tentang Kami
+          </button>
+          <button
+            className="menu-item"
+            onClick={() => {
+              setMenuBuka(false);
               setTab('beranda');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              setTimeout(() => {
+                document.getElementById('daftar-menu')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }, 150);
             }}
           >
-            Beranda
-          </button>
-          <button
-            className="menu-item"
-            onClick={() => {
-              setMenuBuka(false);
-              setTab('riwayat');
-            }}
-          >
-            Riwayat Pesanan
-          </button>
-          <button
-            className="menu-item"
-            onClick={() => {
-              setMenuBuka(false);
-              setModal('voucher');
-            }}
-          >
-            Voucher &amp; Stempel
-          </button>
-          <button
-            className="menu-item"
-            onClick={() => {
-              setMenuBuka(false);
-              setModal('promo');
-            }}
-          >
-            Promo
+            Produk
           </button>
           <button
             className="menu-item"
@@ -1334,16 +1318,19 @@ export default function Home() {
               setModal('bantuan');
             }}
           >
-            Bantuan / FAQ
+            FAQ
           </button>
           <button
             className="menu-item"
             onClick={() => {
               setMenuBuka(false);
-              setTab('akun');
+              window.open(
+                'https://wa.me/' + waPenjual + '?text=' + encodeURIComponent('Halo Tahu Bakso Paang!'),
+                '_blank'
+              );
             }}
           >
-            Akun
+            Kontak
           </button>
         </nav>
         <button
