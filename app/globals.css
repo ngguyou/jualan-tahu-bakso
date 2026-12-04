@@ -196,6 +196,25 @@ img {
   box-shadow: 0 0 0 3px rgba(238, 39, 55, 0.15);
 }
 
+.search-back {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(238, 39, 55, 0.1);
+  color: var(--red);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.search-back:active {
+  background: rgba(238, 39, 55, 0.2);
+}
+
 .search-wrap input {
   border: none;
   outline: none;
