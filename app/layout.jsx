@@ -2,7 +2,7 @@ import './globals.css';
 
 export const metadata = {
   title: 'Tahu Bakso Paang — Jualan Tahu Bakso',
-  description: 'Tahu Bakso Paang (Campur Sari) — Tahu bakso isi 4, Rp2.000/pcs. Bisa satuan, bisa kemasan vakum. Pesan cepat, bayar tunai / QRIS.',
+  description: 'Tahu Bakso Paang (Campur Sari) — Tahu bakso isi 4, Rp2.000/pcs. Bisa satuan, bisa kemasan vakum. Pesan cepat, bayar QRIS / voucher.',
   manifest: '/manifest.webmanifest',
   icons: {
     icon: '/icon-192.png',

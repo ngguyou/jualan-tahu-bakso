@@ -71,8 +71,8 @@ const FAQ = [
     a: 'Satuan untuk dimakan langsung, Kemasan Vakum (Frozen) lebih awet dan praktis — tinggal kukus atau goreng di rumah. Harga per pcs tetap sama.',
   },
   {
-    q: 'Apakah bisa bayar tunai?',
-    a: 'Bisa. Pilih pembayaran Tunai saat konfirmasi, bayar saat tahu bakso diterima atau diantar.',
+    q: 'Bagaimana cara bayar pakai QRIS?',
+    a: 'Pilih pembayaran QRIS saat konfirmasi. Setelah pesanan dibuat, penjual akan mengirim kode QRIS lewat WhatsApp ke nomor HP kamu — bayar sesuai total pesanan.',
   },
   {
     q: 'Bagaimana cara dapat voucher gratis?',
@@ -127,7 +127,7 @@ function sapaan() {
 }
 
 function labelBayar(bayar, voucherDipakai) {
-  if (bayar === 'tunai') return 'Tunai';
+  if (bayar === 'qris') return 'QRIS';
   if (bayar === 'voucher') return 'Voucher (Gratis)';
   if (bayar === 'voucher10')
     return Number(voucherDipakai) > 1 ? `Voucher 10% × ${voucherDipakai}` : 'Voucher 10%';
@@ -289,6 +289,21 @@ const IconCash = (p) => (
   </Svg>
 );
 
+const IconQr = (p) => (
+  <Svg {...p}>
+    <rect x="3" y="3" width="7" height="7" rx="1" />
+    <rect x="14" y="3" width="7" height="7" rx="1" />
+    <rect x="3" y="14" width="7" height="7" rx="1" />
+    <rect x="5.5" y="5.5" width="2" height="2" fill="currentColor" stroke="none" />
+    <rect x="16.5" y="5.5" width="2" height="2" fill="currentColor" stroke="none" />
+    <rect x="5.5" y="16.5" width="2" height="2" fill="currentColor" stroke="none" />
+    <path d="M14 14h3v3h-3z" />
+    <path d="M21 14v.01" />
+    <path d="M14 21h.01" />
+    <path d="M18 18h3v3h-3z" />
+  </Svg>
+);
+
 const IconReceipt = (p) => (
   <Svg {...p}>
     <path d="M5 3h14v18l-2.3-1.5L14.5 21l-2.5-1.5L9.5 21l-2.2-1.5L5 21Z" />
@@ -335,7 +350,7 @@ export default function Home() {
   const [sheetMenu, setSheetMenu] = useState(null);
   const [qty, setQty] = useState(1);
   const [kemasanIdx, setKemasanIdx] = useState(0);
-  const [bayar, setBayar] = useState('tunai');
+  const [bayar, setBayar] = useState('qris');
   const [jmlVoucher, setJmlVoucher] = useState(1); // jumlah Voucher 10% yang dipakai di pesanan ini (1-10)
   const [coNama, setCoNama] = useState('');
   const [coHp, setCoHp] = useState('');
@@ -548,7 +563,7 @@ export default function Home() {
     setSheetMenu(id);
     setQty(1);
     setKemasanIdx(0);
-    setBayar('tunai');
+    setBayar('qris');
     setJmlVoucher(1);
     setErrCo('');
     setSukses(null);
@@ -565,9 +580,9 @@ export default function Home() {
     const qtyBaru = Math.min(qtyMaks, Math.max(1, v || 1));
     setQty(qtyBaru);
     // Voucher 10% hanya berlaku untuk pembelian minimal 5 pcs taso:
-    // bila jumlah turun di bawah 5, kembali ke Tunai.
+    // bila jumlah turun di bawah 5, kembali ke QRIS.
     if (bayar === 'voucher10' && menuAktif && menuAktif.kategori === 'Taso' && qtyBaru < 5) {
-      setBayar('tunai');
+      setBayar('qris');
     }
   }
 
@@ -655,7 +670,7 @@ export default function Home() {
       setNomorOrderSaya((prev) => [nomor, ...prev.filter((n) => n !== nomor)]);
       setSukses({ ...order, tanggalISO: new Date().toISOString() });
       // Loyalitas: 1 pesanan berbayar = 1 stempel; 10 stempel = 1 voucher gratis.
-      // Pesanan Tunai berisi 5 pcs taso atau lebih (boleh campur varian)
+      // Pesanan QRIS berisi 5 pcs taso atau lebih (boleh campur varian)
       // dapat 1 Voucher Diskon 10% (tepat 1 per pesanan, bukan per kelipatan).
       // Pesanan yang dibayar pakai voucher apa pun tidak menambah stempel
       // dan tidak dapat voucher 10% baru.
@@ -1249,6 +1264,11 @@ export default function Home() {
                     <b>{formatIDR(sukses.total)}</b>
                   </div>
                 </div>
+                {sukses.pembayaran === 'qris' && (
+                  <p className="success-sub">
+                    Bayar {formatIDR(sukses.total)} via QRIS — penjual akan mengirim kode QRIS lewat WhatsApp ke nomor HP kamu.
+                  </p>
+                )}
                 <button
                   className="btn-confirm"
                   onClick={() => {
@@ -1422,15 +1442,15 @@ export default function Home() {
 
                 <p className="pay-title">Pilih Pembayaran</p>
                 <div
-                  className={`pay-option${bayar === 'tunai' ? ' active' : ''}`}
-                  onClick={() => setBayar('tunai')}
+                  className={`pay-option${bayar === 'qris' ? ' active' : ''}`}
+                  onClick={() => setBayar('qris')}
                 >
                   <div className="pay-icon">
-                    <IconCash size={20} />
+                    <IconQr size={20} />
                   </div>
                   <div>
-                    <b>Tunai</b>
-                    <small>Bayar saat tahu bakso diterima</small>
+                    <b>QRIS</b>
+                    <small>Bayar dengan scan kode QRIS dari penjual</small>
                   </div>
                   <span className="pay-radio" />
                 </div>
