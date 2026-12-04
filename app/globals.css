@@ -210,6 +210,25 @@ img {
   color: #9e9e9e;
 }
 
+.search-back {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-left: -6px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.search-back:active {
+  background: var(--red-soft);
+}
+
 /* ===== Banner install PWA ===== */
 .install-banner {
   margin: 14px 18px 0;
