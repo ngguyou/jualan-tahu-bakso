@@ -178,6 +178,13 @@ const IconSearch = (p) => (
   </Svg>
 );
 
+const IconBack = (p) => (
+  <Svg {...p}>
+    <path d="M19 12H5" />
+    <path d="m12 19-7-7 7-7" />
+  </Svg>
+);
+
 const IconBell = (p) => (
   <Svg {...p}>
     <path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" />
@@ -316,9 +323,13 @@ export default function Home() {
   const [waPenjual, setWaPenjual] = useState(WA_DEFAULT);
   const [alamatToko, setAlamatToko] = useState(ALAMAT_DEFAULT);
   const [search, setSearch] = useState('');
+  const sedangCari = search.trim() !== '';
   const [slide, setSlide] = useState(0);
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
+  const cariPushRef = useRef(false); // entri riwayat pencarian sedang aktif
+  const abaikanPopRef = useRef(false); // popstate dari history.back() kita sendiri
+  const sedangCariRef = useRef(false);
 
   // Bottom sheet pemesanan
   const [sheetMenu, setSheetMenu] = useState(null);
@@ -429,6 +440,49 @@ export default function Home() {
     window.addEventListener('beforeinstallprompt', handler);
     return () => window.removeEventListener('beforeinstallprompt', handler);
   }, []);
+
+  /* ----- Back saat mencari: batalkan pencarian dulu, jangan langsung keluar ----- */
+  useEffect(() => {
+    sedangCariRef.current = sedangCari;
+  }, [sedangCari]);
+
+  useEffect(() => {
+    const onPop = () => {
+      if (abaikanPopRef.current) {
+        abaikanPopRef.current = false;
+        return;
+      }
+      if (sedangCariRef.current) {
+        cariPushRef.current = false;
+        setSearch('');
+      }
+      // Kalau tidak sedang mencari: biarkan perilaku back normal.
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  useEffect(() => {
+    if (sedangCari) {
+      if (!cariPushRef.current) {
+        try {
+          window.history.pushState({ cari: true }, '');
+        } catch (e) {}
+        cariPushRef.current = true;
+      }
+    } else if (cariPushRef.current) {
+      // Pencarian dikosongkan manual: tarik kembali entri riwayat yang tadi
+      // didorong supaya tidak tersisa (user tidak perlu back dua kali).
+      cariPushRef.current = false;
+      abaikanPopRef.current = true;
+      try {
+        // Hanya mundur kalau entri teratas memang entri pencarian kita.
+        if (window.history.state && window.history.state.cari) {
+          window.history.back();
+        }
+      } catch (e) {}
+    }
+  }, [sedangCari]);
 
   /* ----- Muat riwayat saat tab Riwayat dibuka ----- */
   useEffect(() => {
@@ -671,8 +725,6 @@ export default function Home() {
     m.nama.toLowerCase().includes(search.trim().toLowerCase())
   );
 
-  const sedangCari = search.trim() !== '';
-
   return (
     <div className="app">
       {tab === 'beranda' && (
@@ -713,6 +765,15 @@ export default function Home() {
 
           {/* ===== Search ===== */}
           <div className="search-wrap">
+            {sedangCari && (
+              <button
+                className="search-back"
+                aria-label="Kembali"
+                onClick={() => setSearch('')}
+              >
+                <IconBack size={19} color="#EE2737" />
+              </button>
+            )}
             <IconSearch size={19} color="#757575" />
             <input
               type="text"
