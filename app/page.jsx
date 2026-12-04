@@ -25,7 +25,7 @@ import {
    dengan aplikasi toko Tahu Bakso yang sudah live, supaya order dari
    aplikasi ini masuk ke tempat yang sama dan terlihat di dashboard admin.
    Yang tetap di localStorage perangkat: daftar nomor order.
-   Harga frozen pack Rp20.000 (isi 10 pcs) adalah ASUMSI — perlu konfirmasi user. */
+   Harga frozen pack Rp30.000 (isi 10 pcs) — ditetapkan user 2026-12-04. */
 
 const LS_ORDER = 'tb-jualan_order';
 const LS_STEMPEL = 'tb-jualan_stempel';
@@ -52,7 +52,7 @@ const PROMO = [
   {
     tag: 'Frozen Food',
     judul: 'Frozen Isi 10 — Tinggal Kukus atau Goreng',
-    desc: 'Tahu Bakso Frozen kemasan vakum isi 10 pcs, Rp20.000/pack.',
+    desc: 'Tahu Bakso Frozen kemasan vakum isi 10 pcs, Rp30.000/pack.',
   },
   {
     tag: 'Kemasan Vakum',
