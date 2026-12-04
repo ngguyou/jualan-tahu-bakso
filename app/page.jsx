@@ -1059,7 +1059,7 @@ export default function Home() {
 
               {voucher10 > 0 ? (
                 <p className="voucher10-total">
-                  Total klaim: {Math.min(voucher10, 10) * 10}%
+                  Total diskon voucher: {Math.min(voucher10, 10) * 10}%
                 </p>
               ) : (
                 <p className="stempel-note">
@@ -1103,6 +1103,9 @@ export default function Home() {
               <div className="voucher-progress">
                 <div className="voucher-progress-fill" style={{ width: `${stempel * 10}%` }} />
               </div>
+              <p className="stempel-total">
+                Total klaim: {Math.round((stempel / 10) * 100)}%
+              </p>
 
               {klaimHadiah ? (
                 <div className="klaim-hadiah" role="status">
