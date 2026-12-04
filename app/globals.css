@@ -138,22 +138,6 @@ img {
   letter-spacing: 0.4px;
 }
 
-.header-bell {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.15s ease, background 0.2s ease;
-}
-
-.header-bell:active {
-  transform: scale(0.88);
-  background: rgba(255, 255, 255, 0.35);
-}
-
 .header-greet {
   margin: 18px 0 4px;
   font-size: 15px;
@@ -1790,10 +1774,6 @@ input[type='range'].liter-slider {
   .product-card:hover {
     transform: translateY(-2px);
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
-  }
-
-  .header-bell:hover {
-    background: rgba(255, 255, 255, 0.32);
   }
 
   .nav-item:hover {

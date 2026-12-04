@@ -186,13 +186,6 @@ const IconBack = (p) => (
   </Svg>
 );
 
-const IconBell = (p) => (
-  <Svg {...p}>
-    <path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" />
-    <path d="M13.7 20a2 2 0 0 1-3.4 0" />
-  </Svg>
-);
-
 const IconPin = (p) => (
   <Svg {...p}>
     <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
@@ -812,13 +805,6 @@ export default function Home() {
                 <small>Campur Sari · Rp3.000/pcs</small>
               </div>
               <div className="header-actions">
-                <button
-                  className="header-bell"
-                  aria-label="Notifikasi"
-                  onClick={() => showToast('Belum ada notifikasi baru.')}
-                >
-                  <IconBell size={20} color="#fff" />
-                </button>
                 <button
                   className={`hamburger${menuBuka ? ' open' : ''}`}
                   aria-label="Menu"
