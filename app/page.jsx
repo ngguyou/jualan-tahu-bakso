@@ -77,7 +77,7 @@ const FAQ = [
   },
   {
     q: 'Bagaimana cara dapat voucher gratis?',
-    a: 'Setiap pesanan yang berhasil = 1 stempel di Kartu Stempel. Setelah 10 stempel, ketuk badge 10/10 di kartu Voucher Anda untuk klaim 1 Voucher Paket Taso isi 4. Pakai voucher di checkout — total jadi Rp0, gratis!',
+    a: 'Setiap pesanan yang berhasil = 1 stempel di Kartu Stempel. Setelah 10 stempel, ketuk badge 10/10 di kartu Voucher Anda untuk klaim 1 Voucher Paket Taso isi 4. Pakai voucher di checkout — 4 pcs taso gratis (boleh campur varian). Kelebihan pcs bayar Rp3.000/pcs; frozen tidak ditanggung voucher.',
   },
   {
     q: 'Bagaimana cara dapat voucher diskon 10%?',
@@ -575,11 +575,18 @@ export default function Home() {
   const maksVoucher = Math.min(voucher10, 10);
   const jmlPakai =
     bayar === 'voucher10' ? Math.min(Math.max(1, jmlVoucher || 1), Math.max(1, maksVoucher)) : 0;
-  // Bayar pakai voucher gratis: total jadi Rp0.
+  // Voucher Gratis "Paket Taso isi 4": hanya 4 pcs taso yang gratis
+  // (boleh campur varian); kelebihan taso + frozen tetap bayar normal.
+  // Tanpa batas ini, 1 voucher menggratiskan sepuasnya (s.d. 25 pcs).
+  const isTasoAktif = menuAktif && menuAktif.kategori === 'Taso';
+  const gratisPcs = bayar === 'voucher' && isTasoAktif ? Math.min(qty, 4) : 0;
+  const bayarPcs = bayar === 'voucher' && isTasoAktif ? Math.max(0, qty - 4) : 0;
   // Bayar pakai Voucher 10%: total didiskon 10% per voucher yang dipakai.
   const totalBayar =
     bayar === 'voucher'
-      ? 0
+      ? isTasoAktif
+        ? Math.round(bayarPcs * hargaAktif)
+        : totalHarga
       : bayar === 'voucher10'
         ? Math.round(totalHarga * (1 - jmlPakai * 0.1))
         : totalHarga;
@@ -766,6 +773,10 @@ export default function Home() {
       setErrCo('Kamu belum punya voucher. Beli 10x untuk mendapatkan Voucher Paket Taso isi 4.');
       return;
     }
+    if (bayar === 'voucher' && menuAktif && menuAktif.kategori !== 'Taso') {
+      setErrCo('Voucher Gratis hanya berlaku untuk taso.');
+      return;
+    }
     if (bayar === 'voucher10' && voucher10 < 1) {
       setErrCo('Kamu belum punya Voucher Diskon 10%. Beli 5 pcs taso untuk mendapatkannya.');
       return;
@@ -821,6 +832,7 @@ export default function Home() {
         pembayaran: bayar,
         diskon: bayar === 'voucher10' ? jmlPakai * 10 : 0,
         voucherDipakai: bayar === 'voucher10' ? jmlPakai : 0,
+        voucherGratisPcs: bayar === 'voucher' ? gratisPcs : 0,
         subtotal: totalHarga,
         items: [item],
         total: totalBayar,
@@ -1113,7 +1125,7 @@ export default function Home() {
                     <IconGift size={26} color="#b45309" />
                   </span>
                   <b>Voucher Gratis Paket Taso isi 4 didapat!</b>
-                  <small>Voucher sudah masuk ke saldo Voucher Anda — pilih pembayaran Voucher Gratis di checkout, total jadi Rp0.</small>
+                  <small>Voucher sudah masuk ke saldo Voucher Anda — pilih pembayaran Voucher Gratis di checkout: 4 pcs taso gratis, kelebihan bayar normal.</small>
                   <button type="button" className="klaim-hadiah-tutup" onClick={() => setKlaimHadiah(false)}>
                     Tutup
                   </button>
@@ -1125,7 +1137,7 @@ export default function Home() {
                   <IconGift size={20} />
                   <div>
                     <b>Kamu punya {voucher} Voucher Paket Taso isi 4 — Gratis!</b>
-                    <small>Pilih pembayaran Voucher Gratis di checkout, total jadi Rp0.</small>
+                    <small>Pilih pembayaran Voucher Gratis di checkout — 4 pcs taso gratis, total Rp0 bila ≤4 pcs.</small>
                   </div>
                 </div>
               ) : (
@@ -1571,6 +1583,12 @@ export default function Home() {
                     <span>Pembayaran</span>
                     <b>{labelBayar(sukses.pembayaran, sukses.voucherDipakai)}</b>
                   </div>
+                  {sukses.pembayaran === 'voucher' && (sukses.voucherGratisPcs || 0) > 0 && (
+                    <div className="receipt-row">
+                      <span>Gratis (voucher)</span>
+                      <b>{sukses.voucherGratisPcs} pcs taso</b>
+                    </div>
+                  )}
                   {sukses.diskon > 0 && (
                     <div className="receipt-row">
                       <span>Diskon {sukses.diskon}%</span>
@@ -1596,7 +1614,8 @@ export default function Home() {
                     <b>{formatIDR(sukses.total)}</b>
                   </div>
                 </div>
-                {sukses.pembayaran === 'qris' && (
+                {(sukses.pembayaran === 'qris' ||
+                  (sukses.pembayaran === 'voucher' && (sukses.total || 0) > 0)) && (
                   <div className="qris-box">
                     <img src="/qris-tahu-bakso-cs.jpg" alt="Kode QRIS Tahu Bakso CS" />
                     <b>Scan untuk bayar {formatIDR(sukses.total)}</b>
@@ -1795,7 +1814,34 @@ export default function Home() {
                   </>
                 )}
 
-                {bayar === 'voucher10' ? (
+                {bayar === 'voucher' ? (
+                  <>
+                    <div className="total-box">
+                      <span>Subtotal</span>
+                      <b>{formatIDR(totalHarga)}</b>
+                    </div>
+                    {isTasoAktif ? (
+                      <div className="total-box total-diskon">
+                        <span>Gratis (voucher): {gratisPcs} pcs taso</span>
+                        <b>−{formatIDR(gratisPcs * hargaAktif)}</b>
+                      </div>
+                    ) : (
+                      <p className="voucher-count-note">
+                        Voucher gratis hanya menanggung taso — frozen tetap bayar normal.
+                      </p>
+                    )}
+                    {bayarPcs > 0 && (
+                      <div className="total-box">
+                        <span>Dibayar: {bayarPcs} pcs × {formatIDR(hargaAktif)}</span>
+                        <b>{formatIDR(bayarPcs * hargaAktif)}</b>
+                      </div>
+                    )}
+                    <div className="total-box">
+                      <span>Total bayar</span>
+                      <b>{formatIDR(totalBayar)}</b>
+                    </div>
+                  </>
+                ) : bayar === 'voucher10' ? (
                   <>
                     <div className="total-box">
                       <span>Subtotal</span>
@@ -1880,8 +1926,8 @@ export default function Home() {
                   <span className="pay-radio" />
                 </div>
                 <div
-                  className={`pay-option${bayar === 'voucher' ? ' active' : ''}${voucher < 1 ? ' disabled' : ''}`}
-                  onClick={() => voucher > 0 && setBayar('voucher')}
+                  className={`pay-option${bayar === 'voucher' ? ' active' : ''}${voucher < 1 || !isTasoAktif ? ' disabled' : ''}`}
+                  onClick={() => voucher > 0 && isTasoAktif && setBayar('voucher')}
                 >
                   <div className="pay-icon">
                     <IconGift size={20} />
@@ -1889,9 +1935,11 @@ export default function Home() {
                   <div>
                     <b>Voucher Gratis</b>
                     <small>
-                      {voucher > 0
-                        ? `Paket Taso isi 4 — Gratis (kamu punya ${voucher})`
-                        : 'Kamu belum punya voucher — beli 10x untuk mendapatkannya'}
+                      {voucher < 1
+                        ? 'Kamu belum punya voucher — beli 10x untuk mendapatkannya'
+                        : !isTasoAktif
+                          ? 'Voucher hanya untuk taso — frozen tidak ditanggung'
+                          : `Paket Taso isi 4 gratis — kelebihan pcs bayar normal (kamu punya ${voucher})`}
                     </small>
                   </div>
                   <span className="pay-radio" />
