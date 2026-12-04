@@ -671,6 +671,8 @@ export default function Home() {
     m.nama.toLowerCase().includes(search.trim().toLowerCase())
   );
 
+  const sedangCari = search.trim() !== '';
+
   return (
     <div className="app">
       {tab === 'beranda' && (
@@ -721,12 +723,15 @@ export default function Home() {
           </div>
 
           {/* ===== Poster promo ===== */}
-          <div className="poster-banner">
-            <img src="/poster-tahu-bakso-paang.jpg" alt="Promo Tahu Bakso Paang — Kemasan Vakum" />
-          </div>
+          {!sedangCari && (
+            <div className="poster-banner">
+              <img src="/poster-tahu-bakso-paang.jpg" alt="Promo Tahu Bakso Paang — Kemasan Vakum" />
+            </div>
+          )}
 
           {/* ===== Panel Voucher loyalitas ===== */}
-          <div className="voucher-panel">
+          {!sedangCari && (
+            <div className="voucher-panel">
             <div className="voucher-hero">
               <span className="voucher-hero-eyebrow">Kartu Stempel</span>
               <h2 className="voucher-hero-title">
@@ -831,9 +836,10 @@ export default function Home() {
               </div>
             </div>
           </div>
+          )}
 
           {/* ===== Banner install PWA ===== */}
-          {installEvt && !installTutup && (
+          {installEvt && !installTutup && !sedangCari && (
             <div className="install-banner">
               <img src="/icon-192.png" alt="Tahu Bakso Paang" />
               <p>
@@ -855,7 +861,8 @@ export default function Home() {
           )}
 
           {/* ===== Carousel promo ===== */}
-          <div className="carousel">
+          {!sedangCari && (
+            <div className="carousel">
             <div
               className="carousel-track"
               style={{ transform: `translateX(-${slide * 100}%)` }}
@@ -886,6 +893,7 @@ export default function Home() {
               ))}
             </div>
           </div>
+          )}
 
           {/* ===== Menu ===== */}
           <h2 className="section-title" style={{ animationDelay: '0.42s' }}>Beli Tahu Bakso</h2>
@@ -894,13 +902,13 @@ export default function Home() {
           ) : !ready ? (
             <div className="empty-search">Memuat menu...</div>
           ) : menuTampil.length === 0 ? (
-            <div className="empty-search">
+            <div className="empty-search" key={'kosong-' + search.trim().toLowerCase()}>
               Menu &quot;{search}&quot; tidak ditemukan.
               <br />
               Coba kata kunci lain, misal Taso Mercon.
             </div>
           ) : (
-            <div className="menu-grid">
+            <div className="menu-grid" key={'menu-' + search.trim().toLowerCase()}>
               {menuTampil.map((m, i) => {
                 const stok = Number(m.stok || 0);
                 const habis = stok < 1;

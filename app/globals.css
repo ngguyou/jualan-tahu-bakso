@@ -527,6 +527,7 @@ img {
 }
 
 .empty-search {
+  animation: fadeUp 0.45s ease both;
   margin: 8px 18px;
   background: var(--card);
   border: 1px dashed var(--line);
