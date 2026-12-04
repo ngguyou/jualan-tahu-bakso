@@ -828,6 +828,7 @@ export default function Home() {
                     <li>Pembelian minimal 5 pcs</li>
                     <li>Dapat ditukarkan kapan saja</li>
                     <li>Kumpulkan 10 voucher untuk mendapatkan diskon hingga 100%</li>
+                    <li>Voucher berlaku hanya untuk pembelian 5 pcs selanjutnya</li>
                   </ul>
                 </div>
                 <button className="voucher-cara-btn" onClick={() => setModal('voucher')}>
