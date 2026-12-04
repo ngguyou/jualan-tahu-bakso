@@ -72,7 +72,7 @@ const FAQ = [
   },
   {
     q: 'Bagaimana cara bayar pakai QRIS?',
-    a: 'Pilih pembayaran QRIS saat konfirmasi. Setelah pesanan dibuat, penjual akan mengirim kode QRIS lewat WhatsApp ke nomor HP kamu — bayar sesuai total pesanan.',
+    a: 'Pilih pembayaran QRIS saat konfirmasi. Setelah pesanan dibuat, kode QRIS tampil di layar — scan dan bayar sesuai total pesanan.',
   },
   {
     q: 'Bagaimana cara dapat voucher gratis?',
@@ -1265,9 +1265,11 @@ export default function Home() {
                   </div>
                 </div>
                 {sukses.pembayaran === 'qris' && (
-                  <p className="success-sub">
-                    Bayar {formatIDR(sukses.total)} via QRIS — penjual akan mengirim kode QRIS lewat WhatsApp ke nomor HP kamu.
-                  </p>
+                  <div className="qris-box">
+                    <img src="/qris-tahu-bakso-cs.jpg" alt="Kode QRIS Tahu Bakso CS" />
+                    <b>Scan untuk bayar {formatIDR(sukses.total)}</b>
+                    <small>Pastikan nama merchant TAHU BAKSO CS</small>
+                  </div>
                 )}
                 <button
                   className="btn-confirm"
@@ -1450,7 +1452,7 @@ export default function Home() {
                   </div>
                   <div>
                     <b>QRIS</b>
-                    <small>Bayar dengan scan kode QRIS dari penjual</small>
+                    <small>Kode QRIS tampil setelah pesanan dibuat</small>
                   </div>
                   <span className="pay-radio" />
                 </div>
