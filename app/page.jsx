@@ -323,6 +323,10 @@ const IconClock = (p) => (
 
 export default function Home() {
   const [tab, setTab] = useState('beranda');
+  // Riwayat navigasi dalam aplikasi (stack tampilan): setiap pindah halaman
+  // (ganti tab / masuk layar sukses) mendorong tampilan saat ini ke stack;
+  // tombol back mengeluarkan satu tampilan dan kembali ke sana.
+  const [navStack, setNavStack] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const [ready, setReady] = useState(false);
   const [errFb, setErrFb] = useState('');
@@ -694,6 +698,35 @@ export default function Home() {
     setErrCo('');
   }
 
+  /* ----- Navigasi antar halaman (stack tampilan) + tombol back ----- */
+  // Semua pindah tab lewat fungsi ini supaya masuk stack. TIDAK memakai
+  // pushState/popstate — hanya state dalam aplikasi, supaya tidak bentrok
+  // dengan back-button pencarian yang sudah ada.
+  function pindahKe(halaman) {
+    const kini = sukses ? 'sukses' : tab;
+    if (halaman === kini) return;
+    setNavStack((s) => [...s.slice(-9), kini]);
+    setTab(halaman);
+  }
+
+  function navKembali() {
+    if (sukses) {
+      // Dari layar sukses: tutup sheet, kembali ke tampilan sebelum pesan.
+      const kembali = navStack.length ? navStack[navStack.length - 1] : 'beranda';
+      setNavStack((s) => s.slice(0, -1));
+      tutupSheet();
+      if (kembali !== 'sukses') setTab(kembali);
+      return;
+    }
+    if (navStack.length === 0) {
+      setTab('beranda');
+      return;
+    }
+    const kembali = navStack[navStack.length - 1];
+    setNavStack((s) => s.slice(0, -1));
+    setTab(kembali === 'sukses' ? 'beranda' : kembali);
+  }
+
   function bukaSaran() {
     setSaranNama('');
     setSaranTeks('');
@@ -852,6 +885,9 @@ export default function Home() {
       batch.update(doc(db, 'menu', menuAktif.id), { stok: increment(-qty) });
       await batch.commit();
       setNomorOrderSaya((prev) => [nomor, ...prev.filter((n) => n !== nomor)]);
+      // Masuk layar sukses: dorong tab saat ini ke stack navigasi supaya
+      // tombol back di layar sukses kembali ke tampilan sebelum pesan.
+      setNavStack((s) => [...s.slice(-9), tab]);
       setSukses({ ...order, tanggalISO: new Date().toISOString() });
       // Loyalitas: 1 pesanan berbayar = 1 stempel; 10 stempel = 1 voucher gratis.
       // Pesanan QRIS berisi 5 pcs taso atau lebih (boleh campur varian)
@@ -1289,6 +1325,12 @@ export default function Home() {
 
       {tab === 'riwayat' && (
         <div className="tab-fade">
+          <div className="page-nav">
+            <button type="button" className="nav-back-btn" aria-label="Kembali" onClick={navKembali}>
+              <IconBack size={20} color="#fff" />
+              <span>Kembali</span>
+            </button>
+          </div>
           <div className="page-head">
             <h1>Riwayat Pesanan</h1>
             <p>Semua pesanan tahu bakso kamu tersimpan di sini.</p>
@@ -1351,6 +1393,12 @@ export default function Home() {
 
       {tab === 'akun' && (
         <div className="tab-fade">
+          <div className="page-nav">
+            <button type="button" className="nav-back-btn" aria-label="Kembali" onClick={navKembali}>
+              <IconBack size={20} color="#fff" />
+              <span>Kembali</span>
+            </button>
+          </div>
           <div className="page-head">
             <h1>Akun Saya</h1>
             <p>Kelola info warung Tahu Bakso Paang.</p>
@@ -1442,21 +1490,21 @@ export default function Home() {
       <nav className="bottom-nav">
         <button
           className={`nav-item${tab === 'beranda' ? ' active' : ''}`}
-          onClick={() => setTab('beranda')}
+          onClick={() => pindahKe('beranda')}
         >
           <IconHome size={22} />
           Beranda
         </button>
         <button
           className={`nav-item${tab === 'riwayat' ? ' active' : ''}`}
-          onClick={() => setTab('riwayat')}
+          onClick={() => pindahKe('riwayat')}
         >
           <IconHistory size={22} />
           Riwayat
         </button>
         <button
           className={`nav-item${tab === 'akun' ? ' active' : ''}`}
-          onClick={() => setTab('akun')}
+          onClick={() => pindahKe('akun')}
         >
           <IconUser size={22} />
           Akun
@@ -1485,7 +1533,7 @@ export default function Home() {
             className="menu-item"
             onClick={() => {
               setMenuBuka(false);
-              setTab('akun');
+              pindahKe('akun');
             }}
           >
             Tentang Kami
@@ -1494,7 +1542,7 @@ export default function Home() {
             className="menu-item"
             onClick={() => {
               setMenuBuka(false);
-              setTab('beranda');
+              pindahKe('beranda');
               setTimeout(() => {
                 document.getElementById('daftar-menu')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
               }, 150);
@@ -1528,7 +1576,7 @@ export default function Home() {
           className="menu-cta"
           onClick={() => {
             setMenuBuka(false);
-            setTab('beranda');
+            pindahKe('beranda');
             setTimeout(() => {
               document.getElementById('daftar-menu')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }, 150);
@@ -1545,6 +1593,12 @@ export default function Home() {
             <div className="sheet-handle" />
             {sukses ? (
               <div className="success-wrap">
+                <div className="success-nav">
+                  <button type="button" className="nav-back-btn nav-back-btn--sheet" aria-label="Kembali" onClick={navKembali}>
+                    <IconBack size={20} color="#EE2737" />
+                    <span>Kembali</span>
+                  </button>
+                </div>
                 <svg className="check-circle" viewBox="0 0 100 100">
                   <circle cx="50" cy="50" r="46" />
                   <path d="M31 51l13 13 25-28" />
@@ -1626,7 +1680,7 @@ export default function Home() {
                   className="btn-confirm"
                   onClick={() => {
                     tutupSheet();
-                    setTab('riwayat');
+                    pindahKe('riwayat');
                   }}
                 >
                   Lihat Riwayat

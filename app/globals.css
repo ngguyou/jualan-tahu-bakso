@@ -301,6 +301,45 @@ img {
   background: rgba(238, 39, 55, 0.12);
 }
 
+/* ===== Tombol back antar halaman (nav stack, state saja — tanpa pushState) ===== */
+.page-nav {
+  padding: 16px 18px 0;
+  animation: fadeDown 0.45s ease both;
+}
+
+.nav-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 14px 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.nav-back-btn:active {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Varian di atas kartu putih (layar sukses di dalam sheet) */
+.nav-back-btn--sheet {
+  background: rgba(238, 39, 55, 0.08);
+  color: #ee2737;
+}
+
+.nav-back-btn--sheet:active {
+  background: rgba(238, 39, 55, 0.16);
+}
+
+.success-nav {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 6px;
+}
+
 /* ===== Banner install PWA ===== */
 .install-banner {
   margin: 14px 18px 0;
