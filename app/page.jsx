@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getDb } from '../lib/firebase';
 import {
+  addDoc,
   collection,
   doc,
   getDoc,
@@ -359,6 +360,14 @@ export default function Home() {
   const [memproses, setMemproses] = useState(false);
   const [sukses, setSukses] = useState(null);
 
+  // Lembar saran/request menu baru (item Segera)
+  const [saranBuka, setSaranBuka] = useState(false);
+  const [saranNama, setSaranNama] = useState('');
+  const [saranTeks, setSaranTeks] = useState('');
+  const [saranErr, setSaranErr] = useState('');
+  const [saranTerkirim, setSaranTerkirim] = useState(false);
+  const [saranProses, setSaranProses] = useState(false);
+
   // Modal lain
   const [modal, setModal] = useState(null); // promo | bantuan | voucher
 
@@ -573,6 +582,49 @@ export default function Home() {
     setSheetMenu(null);
     setSukses(null);
     setErrCo('');
+  }
+
+  function bukaSaran() {
+    setSaranNama('');
+    setSaranTeks('');
+    setSaranErr('');
+    setSaranTerkirim(false);
+    setSaranBuka(true);
+  }
+
+  function tutupSaran() {
+    setSaranBuka(false);
+  }
+
+  async function kirimSaran() {
+    if (!saranNama.trim()) {
+      setSaranErr('Isi Nama kamu.');
+      return;
+    }
+    if (!saranTeks.trim()) {
+      setSaranErr('Tulis saran menu yang kamu mau.');
+      return;
+    }
+    const db = getDb();
+    if (!db) {
+      setSaranErr('Tidak tersambung ke server. Periksa koneksi lalu coba lagi.');
+      return;
+    }
+    setSaranProses(true);
+    setSaranErr('');
+    try {
+      await addDoc(collection(db, 'saran'), {
+        nama: saranNama.trim(),
+        saran: saranTeks.trim(),
+        tanggal: hariIni(),
+        jam: jamSekarang(),
+        dibuatPada: serverTimestamp(),
+      });
+      setSaranTerkirim(true);
+    } catch (e) {
+      setSaranErr('Gagal mengirim saran. Periksa koneksi lalu coba lagi.');
+    }
+    setSaranProses(false);
   }
 
   function aturQty(nilai) {
@@ -995,6 +1047,7 @@ export default function Home() {
                     key={m.id}
                     className="menu-card"
                     style={{ animationDelay: `${0.3 + i * 0.08}s` }}
+                    onClick={m.segera ? () => bukaSaran() : undefined}
                   >
                     <div className="menu-photo">
                       <img src={m.foto || '/menu/taso-keju.jpg'} alt={m.nama} loading="lazy" className={m.segera ? 'menu-photo-blur' : undefined} />
@@ -1016,10 +1069,10 @@ export default function Home() {
                       </div>
                       <button
                         className="menu-buy"
-                        disabled={habis}
-                        onClick={() => bukaSheet(m.id)}
+                        disabled={habis && !m.segera}
+                        onClick={() => (m.segera ? bukaSaran() : bukaSheet(m.id))}
                       >
-                        {habis ? 'Stok Habis' : 'Beli'}
+                        {m.segera ? 'Request Menu' : habis ? 'Stok Habis' : 'Beli'}
                       </button>
                     </div>
                   </div>
@@ -1503,6 +1556,66 @@ export default function Home() {
                   onClick={konfirmasiPesanan}
                 >
                   {memproses ? 'Memproses...' : 'Konfirmasi · ' + formatIDR(totalBayar)}
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ===== Lembar Saran / Request Menu Baru ===== */}
+      {saranBuka && (
+        <div className="sheet-overlay" onClick={tutupSaran}>
+          <div className="sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="sheet-handle" />
+            {saranTerkirim ? (
+              <div className="success-wrap">
+                <svg className="check-circle" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="46" />
+                  <path d="M31 51l13 13 25-28" />
+                </svg>
+                <h3 className="success-title">Saran Terkirim!</h3>
+                <p className="success-sub">
+                  Terima kasih, sarannya akan dibaca penjual.
+                </p>
+                <button className="btn-confirm" onClick={tutupSaran}>
+                  Tutup
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="sheet-title">
+                  Request Menu Baru
+                  <button className="sheet-close" aria-label="Tutup" onClick={tutupSaran}>
+                    <IconClose size={17} color="#555" />
+                  </button>
+                </div>
+                <div className="field" style={{ marginTop: 12, marginBottom: 10 }}>
+                  <label>Nama kamu</label>
+                  <input
+                    type="text"
+                    placeholder="Nama kamu"
+                    value={saranNama}
+                    onChange={(e) => setSaranNama(e.target.value)}
+                  />
+                </div>
+                <div className="field" style={{ marginBottom: 4 }}>
+                  <label>Menu apa yang mau dibuatkan?</label>
+                  <textarea
+                    placeholder="Contoh: Tahu Bakso isi keju..."
+                    value={saranTeks}
+                    onChange={(e) => setSaranTeks(e.target.value)}
+                  />
+                </div>
+                {saranErr && (
+                  <p style={{ color: '#7a0e16', fontSize: 13, margin: '10px 2px 0' }}>{saranErr}</p>
+                )}
+                <button
+                  className="btn-confirm"
+                  disabled={saranProses}
+                  onClick={kirimSaran}
+                >
+                  {saranProses ? 'Mengirim...' : 'Kirim Saran'}
                 </button>
               </>
             )}
