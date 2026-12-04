@@ -1767,6 +1767,8 @@ input[type='range'].liter-slider {
 }
 
 .menu-buy {
+  position: relative;
+  overflow: hidden;
   margin-top: 8px;
   width: 100%;
   padding: 9px;
@@ -1775,11 +1777,34 @@ input[type='range'].liter-slider {
   color: #fff;
   font-size: 13.5px;
   font-weight: 800;
-  transition: transform 0.15s ease, filter 0.2s ease;
+  box-shadow: 0 2px 8px rgba(238, 39, 55, 0.25);
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease, box-shadow 0.18s ease;
 }
 
-.menu-buy:active {
-  transform: scale(0.97);
+.menu-buy:not(:disabled):active {
+  transform: scale(0.94);
+  filter: brightness(1.1);
+  box-shadow: 0 1px 4px rgba(238, 39, 55, 0.2);
+}
+
+.menu-buy::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 65%);
+  opacity: 0;
+  transform: scale(0.5);
+  pointer-events: none;
+}
+
+.menu-buy:not(:disabled):active::after {
+  animation: beli-ripple 0.5s ease-out;
+}
+
+@keyframes beli-ripple {
+  0% { opacity: 1; transform: scale(0.5); }
+  100% { opacity: 0; transform: scale(1.8); }
 }
 
 .menu-buy:disabled {
