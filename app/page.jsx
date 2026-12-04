@@ -368,6 +368,9 @@ export default function Home() {
   const [saranTerkirim, setSaranTerkirim] = useState(false);
   const [saranProses, setSaranProses] = useState(false);
 
+  // Menu hamburger (garis 3) di header
+  const [menuBuka, setMenuBuka] = useState(false);
+
   // Modal lain
   const [modal, setModal] = useState(null); // promo | bantuan | voucher
 
@@ -816,6 +819,16 @@ export default function Home() {
                 >
                   <IconBell size={20} color="#fff" />
                 </button>
+                <button
+                  className={`hamburger${menuBuka ? ' open' : ''}`}
+                  aria-label="Menu"
+                  aria-expanded={menuBuka}
+                  onClick={() => setMenuBuka((v) => !v)}
+                >
+                  <span />
+                  <span />
+                  <span />
+                </button>
               </div>
             </div>
           </header>
@@ -1025,7 +1038,7 @@ export default function Home() {
           )}
 
           {/* ===== Menu ===== */}
-          <h2 className="section-title" style={{ animationDelay: '0.42s' }}>Beli Tahu Bakso</h2>
+          <h2 id="daftar-menu" className="section-title" style={{ animationDelay: '0.42s' }}>Beli Tahu Bakso</h2>
           {errFb ? (
             <div className="empty-search">{errFb}</div>
           ) : !ready ? (
@@ -1258,6 +1271,94 @@ export default function Home() {
           Akun
         </button>
       </nav>
+
+      {/* ===== Menu hamburger (garis 3) ===== */}
+      <div
+        className={`menu-backdrop${menuBuka ? ' open' : ''}`}
+        onClick={() => setMenuBuka(false)}
+        aria-hidden="true"
+      />
+      <aside className={`menu-panel${menuBuka ? ' open' : ''}`} aria-hidden={!menuBuka}>
+        <div className="menu-panel-head">
+          <img src="/logo-campur-sari.png" alt="Logo Campur Sari" />
+          <div>
+            <b>Tahu Bakso Paang</b>
+            <small>Campur Sari · Rp3.000/pcs</small>
+          </div>
+          <button className="menu-panel-close" aria-label="Tutup menu" onClick={() => setMenuBuka(false)}>
+            ✕
+          </button>
+        </div>
+        <nav className="menu-list">
+          <button
+            className="menu-item"
+            onClick={() => {
+              setMenuBuka(false);
+              setTab('beranda');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          >
+            Beranda
+          </button>
+          <button
+            className="menu-item"
+            onClick={() => {
+              setMenuBuka(false);
+              setTab('riwayat');
+            }}
+          >
+            Riwayat Pesanan
+          </button>
+          <button
+            className="menu-item"
+            onClick={() => {
+              setMenuBuka(false);
+              setModal('voucher');
+            }}
+          >
+            Voucher &amp; Stempel
+          </button>
+          <button
+            className="menu-item"
+            onClick={() => {
+              setMenuBuka(false);
+              setModal('promo');
+            }}
+          >
+            Promo
+          </button>
+          <button
+            className="menu-item"
+            onClick={() => {
+              setMenuBuka(false);
+              setModal('bantuan');
+            }}
+          >
+            Bantuan / FAQ
+          </button>
+          <button
+            className="menu-item"
+            onClick={() => {
+              setMenuBuka(false);
+              setTab('akun');
+            }}
+          >
+            Akun
+          </button>
+        </nav>
+        <button
+          className="menu-cta"
+          onClick={() => {
+            setMenuBuka(false);
+            setTab('beranda');
+            setTimeout(() => {
+              document.getElementById('daftar-menu')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 150);
+          }}
+        >
+          Pesan Sekarang
+        </button>
+      </aside>
 
       {/* ===== Bottom sheet pemesanan ===== */}
       {sheetMenu && menuAktif && (
