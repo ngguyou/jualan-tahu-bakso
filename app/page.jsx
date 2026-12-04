@@ -46,7 +46,7 @@ function kemasanOptions(m) {
 const PROMO = [
   {
     tag: 'Harga Sama',
-    judul: 'Semua Taso Rp2.000/pcs',
+    judul: 'Semua Taso Rp3.000/pcs',
     desc: 'Taso Keju, Jamur, Mercon, Sosis — isi 4 per pcs, lengkap dengan saus.',
   },
   {
@@ -687,7 +687,7 @@ export default function Home() {
               <img src="/logo-campur-sari.png" alt="Logo Campur Sari" className="header-logo" />
               <div className="header-brand">
                 {namaToko}
-                <small>Campur Sari · Rp2.000/pcs</small>
+                <small>Campur Sari · Rp3.000/pcs</small>
               </div>
               <div className="header-actions">
                 <button
@@ -1090,7 +1090,7 @@ export default function Home() {
                 <span>Versi: </span>1.0.0
               </div>
               <div>
-                <span>Produk: </span>Tahu bakso isi 4, Rp2.000/pcs
+                <span>Produk: </span>Tahu bakso isi 4, Rp3.000/pcs
               </div>
               <div>
                 <span>Harga: </span>dapat berubah sewaktu-waktu
