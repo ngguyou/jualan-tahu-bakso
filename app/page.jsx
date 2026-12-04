@@ -32,7 +32,6 @@ const LS_ORDER = 'tb-jualan_order';
 const LS_STEMPEL = 'tb-jualan_stempel';
 const LS_VOUCHER = 'tb-jualan_voucher';
 const LS_VOUCHER10 = 'tb-jualan_voucher10';
-const LS_PETI = 'tb-jualan_peti';
 const WA_DEFAULT = '6282220753165';
 const ALAMAT_DEFAULT = 'Purworejo, Jawa Tengah (alamat lengkap menyusul)';
 const MAKS_QTY = 100;
@@ -78,7 +77,7 @@ const FAQ = [
   },
   {
     q: 'Bagaimana cara dapat voucher gratis?',
-    a: 'Setiap pesanan yang berhasil = 1 stempel di Kartu Stempel. Setelah 10 stempel, kamu dapat 1 Voucher Paket Taso isi 4. Pakai voucher di checkout — total jadi Rp0, gratis!',
+    a: 'Setiap pesanan yang berhasil = 1 stempel di Kartu Stempel. Setelah 10 stempel, ketuk badge 10/10 di kartu Voucher Anda untuk klaim 1 Voucher Paket Taso isi 4. Pakai voucher di checkout — total jadi Rp0, gratis!',
   },
   {
     q: 'Bagaimana cara dapat voucher diskon 10%?',
@@ -333,12 +332,11 @@ export default function Home() {
   const [stempel, setStempel] = useState(0);
   const [voucher, setVoucher] = useState(0);
   const [voucher10, setVoucher10] = useState(0);
-  // Peti Emas (jalur hadiah tambahan, terpisah dari stempel): 10 transaksi
-  // berbayar = peti 100%, bisa dipecahkan untuk 1 Voucher Diskon 10%.
-  const [peti, setPeti] = useState(0);
-  const [petiPecah, setPetiPecah] = useState(false);
-  const [petiHadiah, setPetiHadiah] = useState(null); // null | 'ok' | 'maks'
-  const petiTimer = useRef(null);
+  // Klaim stempel manual: di 10/10 badge jadi peti emas mini — ditekan,
+  // peti pecah (animasi) lalu voucher gratis Paket Taso isi 4 diberikan.
+  const [klaimPecah, setKlaimPecah] = useState(false);
+  const [klaimHadiah, setKlaimHadiah] = useState(false);
+  const klaimTimer = useRef(null);
   const [menu, setMenu] = useState([]);
   const [riwayat, setRiwayat] = useState([]);
   const [riwayatDimuat, setRiwayatDimuat] = useState(false);
@@ -400,13 +398,11 @@ export default function Home() {
       const o = window.localStorage.getItem(LS_ORDER);
       if (o) setNomorOrderSaya(JSON.parse(o));
       const s = Number(window.localStorage.getItem(LS_STEMPEL) || 0);
-      if (Number.isFinite(s)) setStempel(Math.min(9, Math.max(0, s)));
+      if (Number.isFinite(s)) setStempel(Math.min(10, Math.max(0, s)));
       const v = Number(window.localStorage.getItem(LS_VOUCHER) || 0);
       if (Number.isFinite(v)) setVoucher(Math.max(0, v));
       const v10 = Number(window.localStorage.getItem(LS_VOUCHER10) || 0);
       if (Number.isFinite(v10)) setVoucher10(Math.max(0, v10));
-      const p = Number(window.localStorage.getItem(LS_PETI) || 0);
-      if (Number.isFinite(p)) setPeti(Math.min(10, Math.max(0, p)));
     } catch (e) {
       console.log('Gagal memuat data perangkat:', e);
     }
@@ -430,11 +426,6 @@ export default function Home() {
   useEffect(() => {
     if (loaded) window.localStorage.setItem(LS_VOUCHER10, String(voucher10));
   }, [voucher10, loaded]);
-
-  /* ----- Simpan progres Peti Emas ke localStorage ----- */
-  useEffect(() => {
-    if (loaded) window.localStorage.setItem(LS_PETI, String(peti));
-  }, [peti, loaded]);
 
   /* ----- Muat menu & pengaturan dari Firestore (real-time) ----- */
   useEffect(() => {
@@ -864,18 +855,21 @@ export default function Home() {
       } else {
         const dapatVoucher10 = pcsTaso >= 5;
         const stempelBaru = stempel + 1;
-        // Peti Emas ikut bertambah 10% — kondisi yang sama persis dengan
-        // stempel (hanya pesanan berbayar; cabang ini tidak dijalankan bila
-        // bayar pakai voucher apa pun).
-        setPeti((prev) => Math.min(10, prev + 1));
         if (stempelBaru >= 10) {
-          setStempel(0);
-          setVoucher((v) => v + 1);
+          // Tahan di 10/10 — voucher gratis TIDAK langsung diberikan.
+          // Pembeli klaim manual dengan menekan badge 10/10 (peti mini).
+          // Pesanan berbayar berikutnya tidak menambah stempel selama
+          // klaim masih tertunda.
+          setStempel(10);
           if (dapatVoucher10) {
             setVoucher10((v) => v + 1);
-            showToast('Selamat! Kamu dapat Voucher Paket Taso isi 4 — Gratis! + Voucher Diskon 10%!');
+            showToast(stempel >= 10
+              ? 'Voucher Diskon 10% didapat! Voucher gratis masih menunggu — ketuk badge 10/10.'
+              : 'Selamat! 10 stempel terkumpul — ketuk badge 10/10 untuk klaim voucher gratis! + Voucher Diskon 10%.');
+          } else if (stempel >= 10) {
+            showToast('Voucher gratis kamu sudah siap — ketuk badge 10/10 untuk klaim!');
           } else {
-            showToast('Selamat! Kamu dapat Voucher Paket Taso isi 4 — Gratis!');
+            showToast('Selamat! 10 stempel terkumpul — ketuk badge 10/10 untuk klaim voucher gratis!');
           }
         } else {
           setStempel(stempelBaru);
@@ -903,29 +897,26 @@ export default function Home() {
     window.localStorage.removeItem(LS_STEMPEL);
     window.localStorage.removeItem(LS_VOUCHER);
     window.localStorage.removeItem(LS_VOUCHER10);
-    window.localStorage.removeItem(LS_PETI);
-    if (petiTimer.current) clearTimeout(petiTimer.current);
+    if (klaimTimer.current) clearTimeout(klaimTimer.current);
     setNomorOrderSaya([]);
     setStempel(0);
     setVoucher(0);
     setVoucher10(0);
-    setPeti(0);
-    setPetiPecah(false);
-    setPetiHadiah(null);
+    setKlaimPecah(false);
+    setKlaimHadiah(false);
     setRiwayat([]);
     showToast('Data perangkat berhasil direset.');
   }
 
-  /* ----- Peti Emas: pecahkan saat 100%, dapat 1 Voucher Diskon 10% ----- */
-  function pecahkanPeti() {
-    if (peti < 10 || petiPecah || petiHadiah) return;
-    const sudahMaks = voucher10 >= 10;
-    setPetiPecah(true);
-    petiTimer.current = setTimeout(() => {
-      if (!sudahMaks) setVoucher10((v) => Math.min(10, v + 1));
-      setPeti(0);
-      setPetiPecah(false);
-      setPetiHadiah(sudahMaks ? 'maks' : 'ok');
+  /* ----- Klaim stempel: pecahkan peti mini di badge 10/10 ----- */
+  function klaimVoucherGratis() {
+    if (stempel < 10 || klaimPecah || klaimHadiah) return;
+    setKlaimPecah(true);
+    klaimTimer.current = setTimeout(() => {
+      setVoucher((v) => v + 1);
+      setStempel(0);
+      setKlaimPecah(false);
+      setKlaimHadiah(true);
     }, 1050);
   }
 
@@ -1083,11 +1074,48 @@ export default function Home() {
                   <b>Voucher Anda</b>
                   <small>Kumpulkan 10 stempel untuk mendapatkan voucher gratis!</small>
                 </div>
-                <span className="voucher-pill">{stempel}/10</span>
+                <button
+                  type="button"
+                  className={`voucher-pill${stempel >= 10 ? ' siap-klaim' : ''}${klaimPecah ? ' pecah' : ''}`}
+                  aria-label={stempel >= 10 ? 'Klaim voucher gratis' : `Stempel ${stempel} dari 10`}
+                  onClick={
+                    klaimPecah || klaimHadiah
+                      ? undefined
+                      : stempel >= 10
+                        ? klaimVoucherGratis
+                        : () => showToast(`Kumpulkan ${10 - stempel} stempel lagi!`)
+                  }
+                >
+                  {stempel >= 10 ? (
+                    <span className="peti-mini" aria-hidden="true">
+                      <span className="peti-mini-tutup" />
+                      <span className="peti-mini-badan" />
+                      <span className="peti-mini-gembok" />
+                    </span>
+                  ) : null}
+                  {stempel >= 10 ? 'Klaim!' : `${stempel}/10`}
+                  {Array.from({ length: 10 }).map((_, i) => (
+                    <span key={i} className={`peti-partikel p${i + 1}`} aria-hidden="true" />
+                  ))}
+                  <span className="peti-kilau" aria-hidden="true" />
+                </button>
               </div>
               <div className="voucher-progress">
                 <div className="voucher-progress-fill" style={{ width: `${stempel * 10}%` }} />
               </div>
+
+              {klaimHadiah ? (
+                <div className="klaim-hadiah" role="status">
+                  <span className="klaim-hadiah-ikon" aria-hidden="true">
+                    <IconGift size={26} color="#b45309" />
+                  </span>
+                  <b>Voucher Gratis Paket Taso isi 4 didapat!</b>
+                  <small>Voucher sudah masuk ke saldo Voucher Anda — pilih pembayaran Voucher Gratis di checkout, total jadi Rp0.</small>
+                  <button type="button" className="klaim-hadiah-tutup" onClick={() => setKlaimHadiah(false)}>
+                    Tutup
+                  </button>
+                </div>
+              ) : null}
 
               {voucher > 0 ? (
                 <div className="voucher-banner">
@@ -1101,61 +1129,11 @@ export default function Home() {
                 <p className="stempel-note">
                   {stempel === 0
                     ? 'Pesan 10x untuk dapat voucher gratis!'
-                    : `Beli ${10 - stempel}x lagi untuk dapat voucher gratis!`}
+                    : stempel >= 10
+                      ? '10 stempel terkumpul! Ketuk badge 10/10 untuk klaim voucher gratis!'
+                      : `Beli ${10 - stempel}x lagi untuk dapat voucher gratis!`}
                 </p>
               )}
-
-              {/* ===== Peti Emas: 10 transaksi berbayar = 1 Voucher Diskon 10% ===== */}
-              <div className="peti-emas">
-                <div className="peti-emas-head">
-                  <b>Peti Emas</b>
-                  <span className="peti-emas-persen">{peti * 10}%</span>
-                </div>
-                <button
-                  type="button"
-                  className={`peti${peti >= 10 ? ' penuh' : ''}${petiPecah ? ' pecah' : ''}`}
-                  aria-label={peti >= 10 ? 'Pecahkan Peti Emas' : 'Peti Emas belum penuh'}
-                  onClick={
-                    petiPecah || petiHadiah
-                      ? undefined
-                      : peti >= 10
-                        ? pecahkanPeti
-                        : () => showToast(`Peti belum penuh — ${10 - peti} transaksi lagi!`)
-                  }
-                >
-                  <span className="peti-tutup" aria-hidden="true" />
-                  <span className="peti-badan" aria-hidden="true" />
-                  <span className="peti-gembok" aria-hidden="true" />
-                  {Array.from({ length: 10 }).map((_, i) => (
-                    <span key={i} className={`peti-partikel p${i + 1}`} aria-hidden="true" />
-                  ))}
-                  <span className="peti-kilau" aria-hidden="true" />
-                </button>
-                <div className="peti-emas-progress">
-                  <div className="peti-emas-fill" style={{ width: `${peti * 10}%` }} />
-                </div>
-                <p className="peti-emas-note">
-                  {peti >= 10
-                    ? 'Peti penuh! Ketuk peti untuk memecahkannya!'
-                    : `${peti}/10 transaksi · ${10 - peti} transaksi lagi menuju hadiah`}
-                </p>
-                {petiHadiah ? (
-                  <div className="peti-hadiah" role="status">
-                    <span className="peti-hadiah-ikon" aria-hidden="true">
-                      <IconTicket size={26} color="#b45309" />
-                    </span>
-                    <b>Voucher Diskon 10% didapat!</b>
-                    <small>
-                      {petiHadiah === 'maks'
-                        ? 'Voucher 10% kamu sudah penuh (10), jadi saldo tetap 10.'
-                        : 'Voucher sudah masuk ke saldo Voucher Diskon 10% kamu.'}
-                    </small>
-                    <button type="button" className="peti-hadiah-tutup" onClick={() => setPetiHadiah(null)}>
-                      Tutup
-                    </button>
-                  </div>
-                ) : null}
-              </div>
 
               <div className="voucher-cara">
                 <span className="voucher-cara-icon">
