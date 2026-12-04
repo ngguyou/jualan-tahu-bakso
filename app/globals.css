@@ -2036,68 +2036,6 @@ input[type='range'].liter-slider {
   transition: width 0.4s ease;
 }
 
-/* Grid 10 kotak stempel */
-.stempel-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
-  margin-top: 10px;
-}
-
-.stempel-box {
-  min-height: 68px;
-  border: 1.5px dashed #bdbdbd;
-  border-radius: 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 8px 3px 6px;
-  background: #fff;
-}
-
-.stempel-box.isi {
-  border-style: solid;
-  border-color: var(--red);
-  background: var(--red-soft);
-}
-
-.sb-check {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--red);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  font-weight: 900;
-}
-
-.sb-gift {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 24px;
-}
-
-.sb-label {
-  font-size: 9.5px;
-  font-weight: 700;
-  line-height: 1.25;
-  text-align: center;
-  color: var(--muted);
-}
-
-.sb-label.dapat {
-  background: var(--red);
-  color: #fff;
-  border-radius: 999px;
-  padding: 3px 8px;
-}
-
 .voucher-banner {
   display: flex;
   gap: 10px;

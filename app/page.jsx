@@ -796,24 +796,6 @@ export default function Home() {
                 <div className="voucher-progress-fill" style={{ width: `${stempel * 10}%` }} />
               </div>
 
-              <div className="stempel-grid">
-                {Array.from({ length: 10 }).map((_, i) =>
-                  i < stempel ? (
-                    <span key={i} className="stempel-box isi">
-                      <span className="sb-check">✓</span>
-                      <span className="sb-label dapat">Diperoleh</span>
-                    </span>
-                  ) : (
-                    <span key={i} className="stempel-box">
-                      <span className="sb-gift">
-                        <IconGift size={22} color="#9E9E9E" />
-                      </span>
-                      <span className="sb-label">Kumpulkan voucher lagi</span>
-                    </span>
-                  ),
-                )}
-              </div>
-
               {voucher > 0 ? (
                 <div className="voucher-banner">
                   <IconGift size={20} />
