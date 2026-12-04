@@ -1694,6 +1694,15 @@ input[type='range'].liter-slider {
   background: var(--red);
 }
 
+.menu-badge.segera {
+  background: #111;
+  color: #fff;
+}
+
+.harga-coret {
+  text-decoration: line-through;
+}
+
 .menu-body {
   padding: 10px 11px 12px;
   display: flex;

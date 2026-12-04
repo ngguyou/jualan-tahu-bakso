@@ -983,6 +983,7 @@ export default function Home() {
                   >
                     <div className="menu-photo">
                       <img src={m.foto || '/menu/taso-keju.jpg'} alt={m.nama} loading="lazy" />
+                      {m.segera && <span className="menu-badge segera">SEGERA</span>}
                       {m.baru && <span className="menu-badge baru">Baru</span>}
                       {!m.baru && m.populer && <span className="menu-badge">Populer</span>}
                     </div>
@@ -990,7 +991,7 @@ export default function Home() {
                       <div className="menu-name">{m.nama}</div>
                       <div className="menu-desc">{m.deskripsi || ''}</div>
                       <div className="menu-price-row">
-                        <b>{formatIDR(m.harga)}</b>
+                        <b className={m.segera ? 'harga-coret' : ''}>{formatIDR(m.harga)}</b>
                         <span>/{m.satuan || 'pcs'}</span>
                       </div>
                       <div className={`menu-stock${tipis ? ' low' : ''}`}>

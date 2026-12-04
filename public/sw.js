@@ -1,5 +1,5 @@
 /* Tahu Bakso Paang (jualan gaya Lek Supi) — Service Worker (network-first untuk halaman, cache-first untuk aset) */
-const CACHE_NAME = 'tahu-bakso-jualan-v5';
+const CACHE_NAME = 'tahu-bakso-jualan-v6';
 const APP_SHELL = [
   '/',
   '/manifest.webmanifest',
@@ -12,6 +12,7 @@ const APP_SHELL = [
   '/menu/taso-mercon.jpg',
   '/menu/taso-sosis.jpg',
   '/menu/tahu-bakso-frozen.jpg',
+  '/menu/tahu-bakso-segera.jpg',
 ];
 
 self.addEventListener('install', (event) => {
