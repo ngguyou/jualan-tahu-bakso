@@ -312,6 +312,13 @@ const IconChat = (p) => (
   </Svg>
 );
 
+const IconClock = (p) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </Svg>
+);
+
 /* ================= Komponen utama ================= */
 
 export default function Home() {
@@ -352,6 +359,13 @@ export default function Home() {
   const [errCo, setErrCo] = useState('');
   const [memproses, setMemproses] = useState(false);
   const [sukses, setSukses] = useState(null);
+
+  // Jam buka toko + pre-order
+  const [jamBuka, setJamBuka] = useState('08:00');
+  const [jamTutup, setJamTutup] = useState('21:00');
+  const [modeWaktu, setModeWaktu] = useState('sekarang'); // 'sekarang' | 'preorder'
+  const [poHari, setPoHari] = useState('hari-ini'); // 'hari-ini' | 'besok'
+  const [poJam, setPoJam] = useState('');
 
   // Lembar saran/request menu baru (item Segera)
   const [saranBuka, setSaranBuka] = useState(false);
@@ -435,6 +449,8 @@ export default function Home() {
           if (p.namaToko) setNamaToko(p.namaToko);
           if (p.waAdmin) setWaPenjual(p.waAdmin);
           if (p.alamatToko) setAlamatToko(p.alamatToko);
+          if (p.jamBuka) setJamBuka(p.jamBuka);
+          if (p.jamTutup) setJamTutup(p.jamTutup);
         }
       },
       () => {}
@@ -564,6 +580,87 @@ export default function Home() {
         : totalHarga;
   const diskonBayar = bayar === 'voucher10' ? totalHarga - totalBayar : 0;
 
+  /* ----- Jam buka & pre-order ----- */
+  function menitDariJam(s) {
+    const p = String(s || '0:00').split(':');
+    return (Number(p[0]) || 0) * 60 + (Number(p[1]) || 0);
+  }
+
+  function formatJamTitik(s) {
+    return String(s || '').replace(':', '.');
+  }
+
+  function tanggalBesok() {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
+      d.getDate()
+    ).padStart(2, '0')}`;
+  }
+
+  // Label jadwal pre-order: "Hari ini, 10.00" / "Besok, 10.00"
+  function labelJadwal(tanggal, jam) {
+    if (!tanggal) return jam ? formatJamTitik(jam) : '-';
+    const hari =
+      tanggal === hariIni() ? 'Hari ini' : tanggal === tanggalBesok() ? 'Besok' : tanggal;
+    return `${hari}, ${formatJamTitik(jam)}`;
+  }
+
+  // Apakah toko sedang buka (jam device pembeli)?
+  const tokoBuka = (() => {
+    const now = new Date();
+    const menit = now.getHours() * 60 + now.getMinutes();
+    return menit >= menitDariJam(jamBuka) && menit < menitDariJam(jamTutup);
+  })();
+
+  // Slot jam pre-order (per jam, sampai 1 jam sebelum tutup); hari ini hanya slot yang masih di depan.
+  function slotJam(hari) {
+    const out = [];
+    const buka = menitDariJam(jamBuka);
+    const tutup = menitDariJam(jamTutup);
+    const now = new Date();
+    const menitNow = now.getHours() * 60 + now.getMinutes();
+    for (let m = buka; m <= tutup - 60; m += 60) {
+      if (hari === 'hari-ini' && m <= menitNow) continue;
+      out.push(
+        `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+      );
+    }
+    return out;
+  }
+
+  // Pilihan pre-order default: hari ini jam buka (bila belum buka / masih ada slot),
+  // besok jam buka (bila sudah tutup / slot hari ini habis).
+  function defaultPreorder() {
+    const now = new Date();
+    const menitNow = now.getHours() * 60 + now.getMinutes();
+    const buka = menitDariJam(jamBuka);
+    const tutup = menitDariJam(jamTutup);
+    if (menitNow < buka) return { hari: 'hari-ini', jam: jamBuka };
+    if (menitNow < tutup) {
+      const s = slotJam('hari-ini');
+      if (s.length) return { hari: 'hari-ini', jam: s[0] };
+    }
+    return { hari: 'besok', jam: jamBuka };
+  }
+
+  const slotPreorder = modeWaktu === 'preorder' ? slotJam(poHari) : [];
+
+  function pilihModeWaktu(m) {
+    setModeWaktu(m);
+    if (m === 'preorder') {
+      const d = defaultPreorder();
+      setPoHari(d.hari);
+      setPoJam(d.jam);
+    }
+  }
+
+  function pilihPoHari(h) {
+    setPoHari(h);
+    const s = slotJam(h);
+    setPoJam(s.length ? s[0] : '');
+  }
+
   function bukaSheet(id) {
     setSheetMenu(id);
     setQty(1);
@@ -572,6 +669,11 @@ export default function Home() {
     setJmlVoucher(1);
     setErrCo('');
     setSukses(null);
+    // Waktu pesan: sekarang bila toko buka, pre-order bila tutup.
+    const d = defaultPreorder();
+    setModeWaktu(tokoBuka ? 'sekarang' : 'preorder');
+    setPoHari(d.hari);
+    setPoJam(d.jam);
   }
 
   function tutupSheet() {
@@ -667,6 +769,16 @@ export default function Home() {
       setErrCo('Voucher hanya berlaku untuk pembelian 5 pcs.');
       return;
     }
+    // Waktu pesan: Pesan Sekarang hanya bila toko buka; pre-order wajib pilih jam.
+    const isPreorder = modeWaktu === 'preorder';
+    if (!isPreorder && !tokoBuka) {
+      setErrCo('Toko sedang tutup. Silakan pilih Pre-order.');
+      return;
+    }
+    if (isPreorder && !poJam) {
+      setErrCo('Pilih jam pre-order dulu.');
+      return;
+    }
     const db = getDb();
     if (!db) {
       setErrCo('Tidak tersambung ke server. Periksa koneksi lalu coba lagi.');
@@ -709,6 +821,13 @@ export default function Home() {
         total: totalBayar,
         status: 'Diproses',
         dibuatPada: serverTimestamp(),
+        preOrder: isPreorder,
+        ...(isPreorder
+          ? {
+              jadwalTanggal: poHari === 'besok' ? tanggalBesok() : tgl,
+              jadwalJam: poJam,
+            }
+          : {}),
       };
       // Pesanan langsung terkonfirmasi: order + kurangi stok dalam satu batch.
       const batch = writeBatch(db);
@@ -826,6 +945,12 @@ export default function Home() {
             <div className="header-loc">
               <IconPin size={15} color="#fff" />
               {alamatToko}
+            </div>
+            <div className={`jam-buka-pill${tokoBuka ? ' buka' : ' tutup'}`}>
+              <span className="jam-dot" />
+              {tokoBuka
+                ? `Buka · ${formatJamTitik(jamBuka)}–${formatJamTitik(jamTutup)}`
+                : `Tutup · buka lagi ${formatJamTitik(jamBuka)}`}
             </div>
           </div>
 
@@ -1348,6 +1473,12 @@ export default function Home() {
                 <p className="success-sub">
                   Terima kasih, pesanan kamu sudah kami terima.
                 </p>
+                {sukses.preOrder && (
+                  <p className="preorder-banner">
+                    Pre-order untuk {labelJadwal(sukses.jadwalTanggal, sukses.jadwalJam)} —
+                    pesananmu dijadwalkan, kami proses sesuai jadwal.
+                  </p>
+                )}
                 <span className="order-code">{sukses.nomor}</span>
                 <div className="receipt">
                   <div className="receipt-row">
@@ -1386,6 +1517,12 @@ export default function Home() {
                     <span>Waktu</span>
                     <b>{formatTanggal(sukses.tanggalISO)}</b>
                   </div>
+                  {sukses.preOrder && (
+                    <div className="receipt-row">
+                      <span>Jadwal</span>
+                      <b>Pre-order · {labelJadwal(sukses.jadwalTanggal, sukses.jadwalJam)}</b>
+                    </div>
+                  )}
                   <div className="receipt-row total">
                     <span>Total bayar</span>
                     <b>{formatIDR(sukses.total)}</b>
@@ -1517,6 +1654,78 @@ export default function Home() {
                     onChange={(e) => setCoAlamat(e.target.value)}
                   />
                 </div>
+
+                <p className="pay-title">Waktu Pesan</p>
+                <div
+                  className={`pay-option${modeWaktu === 'sekarang' ? ' active' : ''}${
+                    !tokoBuka ? ' disabled' : ''
+                  }`}
+                  onClick={() => tokoBuka && pilihModeWaktu('sekarang')}
+                >
+                  <div className="pay-icon">
+                    <IconClock size={20} />
+                  </div>
+                  <div>
+                    <b>Pesan Sekarang</b>
+                    <small>
+                      {tokoBuka
+                        ? 'Dibuat & diproses sekarang'
+                        : 'Toko sedang tutup — silakan pre-order'}
+                    </small>
+                  </div>
+                  <span className="pay-radio" />
+                </div>
+                <div
+                  className={`pay-option${modeWaktu === 'preorder' ? ' active' : ''}`}
+                  onClick={() => pilihModeWaktu('preorder')}
+                >
+                  <div className="pay-icon">
+                    <IconClock size={20} />
+                  </div>
+                  <div>
+                    <b>Pre-order</b>
+                    <small>Pilih hari & jam, pesanan dijadwalkan</small>
+                  </div>
+                  <span className="pay-radio" />
+                </div>
+                {modeWaktu === 'preorder' && (
+                  <>
+                    <div className="chip-row">
+                      <button
+                        type="button"
+                        className={`chip${poHari === 'hari-ini' ? ' active' : ''}`}
+                        onClick={() => pilihPoHari('hari-ini')}
+                      >
+                        Hari ini
+                      </button>
+                      <button
+                        type="button"
+                        className={`chip${poHari === 'besok' ? ' active' : ''}`}
+                        onClick={() => pilihPoHari('besok')}
+                      >
+                        Besok
+                      </button>
+                    </div>
+                    {slotPreorder.length ? (
+                      <div className="chip-row">
+                        {slotPreorder.map((s) => (
+                          <button
+                            key={s}
+                            type="button"
+                            className={`chip${poJam === s ? ' active' : ''}`}
+                            onClick={() => setPoJam(s)}
+                          >
+                            {formatJamTitik(s)}
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="voucher-count-note">
+                        Slot hari ini sudah habis — pilih Besok.
+                      </p>
+                    )}
+                  </>
+                )}
 
                 {bayar === 'voucher10' ? (
                   <>
