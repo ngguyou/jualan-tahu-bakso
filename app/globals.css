@@ -238,6 +238,53 @@ img {
   box-shadow: 0 0 0 3px rgba(255, 180, 171, 0.3);
 }
 
+/* Jam digital live di Beranda — kartu gelap di atas gradien marun, digit emas besar */
+.jam-digital {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: fit-content;
+  gap: 3px;
+  padding: 10px 16px 9px;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  animation: fadeUp 0.5s ease 0.36s backwards;
+}
+
+.jam-digital-angka {
+  font-family: 'Baloo 2', sans-serif;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 1px;
+  color: #ffe082;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  font-variant-numeric: tabular-nums;
+}
+
+.jam-digital-detik {
+  color: #ffffff;
+}
+
+.jam-digital-titik {
+  animation: jam-kedip 1s steps(1) infinite;
+}
+
+.jam-digital-tanggal {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  letter-spacing: 0.4px;
+}
+
+@keyframes jam-kedip {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.15; }
+}
+
 /* Banner jadwal di layar sukses pre-order */
 .preorder-banner {
   margin: 10px 0 0;

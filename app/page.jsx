@@ -119,6 +119,10 @@ function jamSekarang() {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
+// Nama hari/bulan Indonesia untuk jam digital live di Beranda.
+const NAMA_HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const NAMA_BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
 function sapaan() {
   const jam = new Date().getHours();
   if (jam < 11) return 'Selamat pagi';
@@ -372,6 +376,8 @@ export default function Home() {
   // Jam buka toko + pre-order
   const [jamBuka, setJamBuka] = useState('08:00');
   const [jamTutup, setJamTutup] = useState('21:00');
+  // Jam digital live di Beranda (waktu device pembeli, diperbarui tiap detik).
+  const [waktuSekarang, setWaktuSekarang] = useState(null);
   const [modeWaktu, setModeWaktu] = useState('sekarang'); // 'sekarang' | 'preorder'
   const [poHari, setPoHari] = useState('hari-ini'); // 'hari-ini' | 'besok'
   const [poJam, setPoJam] = useState('');
@@ -473,6 +479,14 @@ export default function Home() {
   /* ----- Carousel otomatis ----- */
   useEffect(() => {
     const t = setInterval(() => setSlide((s) => (s + 1) % PROMO.length), 4000);
+    return () => clearInterval(t);
+  }, []);
+
+  /* ----- Jam digital live di Beranda (diperbarui tiap detik) ----- */
+  useEffect(() => {
+    const tick = () => setWaktuSekarang(new Date());
+    tick();
+    const t = setInterval(tick, 1000);
     return () => clearInterval(t);
   }, []);
 
@@ -628,6 +642,16 @@ export default function Home() {
     const menit = now.getHours() * 60 + now.getMinutes();
     return menit >= menitDariJam(jamBuka) && menit < menitDariJam(jamTutup);
   })();
+
+  // Jam digital live: HH:MM:SS + tanggal Indonesia (waktu device pembeli).
+  const jamDigital = waktuSekarang
+    ? {
+        jam: String(waktuSekarang.getHours()).padStart(2, '0'),
+        menit: String(waktuSekarang.getMinutes()).padStart(2, '0'),
+        detik: String(waktuSekarang.getSeconds()).padStart(2, '0'),
+        tanggal: `${NAMA_HARI[waktuSekarang.getDay()]}, ${waktuSekarang.getDate()} ${NAMA_BULAN[waktuSekarang.getMonth()]} ${waktuSekarang.getFullYear()}`,
+      }
+    : null;
 
   // Slot jam pre-order (per jam, sampai 1 jam sebelum tutup); hari ini hanya slot yang masih di depan.
   function slotJam(hari) {
@@ -1026,6 +1050,18 @@ export default function Home() {
               {tokoBuka
                 ? `Buka · ${formatJamTitik(jamBuka)}–${formatJamTitik(jamTutup)}`
                 : `Tutup · buka lagi ${formatJamTitik(jamBuka)}`}
+            </div>
+            <div className="jam-digital" role="timer" aria-label="Jam sekarang">
+              <span className="jam-digital-angka">
+                <span>{jamDigital ? jamDigital.jam : '--'}</span>
+                <span className="jam-digital-titik">:</span>
+                <span>{jamDigital ? jamDigital.menit : '--'}</span>
+                <span className="jam-digital-titik">:</span>
+                <span className="jam-digital-detik">{jamDigital ? jamDigital.detik : '--'}</span>
+              </span>
+              <span className="jam-digital-tanggal">
+                {jamDigital ? jamDigital.tanggal : 'Memuat jam…'}
+              </span>
             </div>
           </div>
 
